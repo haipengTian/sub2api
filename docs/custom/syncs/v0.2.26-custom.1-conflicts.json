@@ -1,0 +1,11 @@
+{
+  "upstream_tag": "v0.2.26",
+  "upstream_sha": "9494105c7e350937a61bd78b3f913a5a10867f58",
+  "base_sha": "094f2117c8c7fa2adc566d98757534a574cf36cf",
+  "branch": "codex/sync-v0.2.26-custom.1-46185979544-1",
+  "tag": "v0.2.26-custom.1",
+  "status": "conflict",
+  "conflicts": [
+    "frontend/src/components/common/HelpTooltip.vue"
+  ]
+}
