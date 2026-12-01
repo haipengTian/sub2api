@@ -24,9 +24,6 @@ describe('Credit content width control', () => {
 
   it('only offers width switching in Credit and updates its accessible state', async () => {
     const wrapper = mount(ContentWidthToggle)
-    expect(wrapper.find('button').exists()).toBe(false)
-    useAppearance().setSkin('credit')
-    await wrapper.vm.$nextTick()
     const button = wrapper.get('button')
     expect(button.attributes('aria-label')).toBe('appearance.expandContent')
     expect(button.attributes('aria-pressed')).toBe('false')
@@ -39,6 +36,9 @@ describe('Credit content width control', () => {
     useAppearance().setSkin('classic')
     await wrapper.vm.$nextTick()
     expect(wrapper.find('button').exists()).toBe(false)
+    useAppearance().setSkin('credit')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('button').exists()).toBe(true)
     wrapper.unmount()
   })
 })

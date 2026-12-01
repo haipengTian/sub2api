@@ -1,26 +1,44 @@
 <template>
-  <section>
+  <section class="credit-dashboard-welcome">
     <div class="modern-dashboard-intro">
-      <h2>{{ t('appearance.greeting', { name: name || 'Sub2API' }) }}</h2>
-      <p>{{ t('appearance.todaySummary', { requests, cost: cost.toFixed(2) }) }}</p>
+      <div class="credit-section-heading">
+        <h2>{{ t('appearance.greeting', { name: name || 'Sub2API' }) }}</h2>
+        <p class="credit-section-meta">{{ t('appearance.todaySummary', { requests, cost: cost.toFixed(2) }) }}</p>
+      </div>
     </div>
     <div class="modern-action-band" :class="{ 'modern-action-band-simple': isSimple, 'modern-action-band-no-payment': !isSimple && !paymentEnabled }">
       <div v-if="!isSimple" data-testid="welcome-balance" class="modern-action-tile modern-action-tile-green">
-        <span>{{ t('dashboard.balance') }}</span>
-        <span class="modern-balance-number">$<AnimatedNumber :value="balance" :formatter="balanceFormatter.format" /></span>
-        <small>{{ t('common.available') }}</small>
+        <div class="credit-tile-top">
+          <span class="credit-tile-label">{{ t('dashboard.balance') }}</span>
+          <span class="credit-tile-icon credit-tile-icon-accent" aria-hidden="true">
+            <Icon name="creditCard" size="md" />
+          </span>
+        </div>
+        <div class="credit-tile-body">
+          <span class="modern-balance-number">$<AnimatedNumber :value="balance" :formatter="balanceFormatter.format" /></span>
+          <small>{{ t('common.available') }}</small>
+        </div>
       </div>
-      <router-link v-if="paymentEnabled && !isSimple" to="/purchase" data-testid="welcome-payment" class="modern-action-tile modern-action-tile-green">
-        <Icon name="plus" size="lg" />
-        <div><strong>{{ purchaseLabel }}</strong><small>{{ t('appearance.purchaseDescription') }}</small></div>
+      <router-link v-if="paymentEnabled && !isSimple" to="/purchase" data-testid="welcome-payment" class="modern-action-tile">
+        <div class="credit-tile-top">
+          <span class="credit-tile-icon" aria-hidden="true"><Icon name="plus" size="md" /></span>
+          <Icon name="arrowRight" size="sm" class="credit-tile-arrow" />
+        </div>
+        <div class="credit-tile-body"><strong>{{ purchaseLabel }}</strong><small>{{ t('appearance.purchaseDescription') }}</small></div>
       </router-link>
-      <router-link to="/keys" class="modern-action-tile modern-action-tile-black">
-        <Icon name="key" size="lg" />
-        <div><strong>{{ t('dashboard.createApiKey') }}</strong><small>{{ t('dashboard.generateNewKey') }}</small></div>
+      <router-link to="/keys" class="modern-action-tile">
+        <div class="credit-tile-top">
+          <span class="credit-tile-icon" aria-hidden="true"><Icon name="key" size="md" /></span>
+          <Icon name="arrowRight" size="sm" class="credit-tile-arrow" />
+        </div>
+        <div class="credit-tile-body"><strong>{{ t('dashboard.createApiKey') }}</strong><small>{{ t('dashboard.generateNewKey') }}</small></div>
       </router-link>
       <button type="button" data-testid="copy-endpoint" class="modern-action-tile" @click="copyToClipboard(endpoint)">
-        <Icon name="link" size="lg" />
-        <div><strong>{{ t('appearance.copyEndpoint') }}</strong><small>{{ endpoint }}</small></div>
+        <div class="credit-tile-top">
+          <span class="credit-tile-icon" aria-hidden="true"><Icon name="link" size="md" /></span>
+          <Icon name="copy" size="sm" class="credit-tile-arrow" />
+        </div>
+        <div class="credit-tile-body"><strong>{{ t('appearance.copyEndpoint') }}</strong><small class="font-mono">{{ endpoint }}</small></div>
       </button>
     </div>
   </section>

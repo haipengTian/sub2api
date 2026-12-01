@@ -5,21 +5,6 @@
     </router-link>
     <div class="auth-appearance"><AppearanceControls /></div>
     <div v-if="isCredit" class="credit-auth-aurora" aria-hidden="true"><div class="credit-auth-aurora-lights"></div></div>
-    <aside v-if="isModern" class="modern-auth-brand">
-      <router-link to="/" class="modern-auth-logo">
-        <img :src="siteLogo || '/logo.svg'" :alt="siteName" />
-        <span>{{ siteName }}</span>
-      </router-link>
-      <div>
-        <h1>{{ t('appearance.workspace') }}</h1>
-        <p>{{ t('appearance.workspaceDescription') }}</p>
-      </div>
-      <div class="modern-auth-features">
-        <span>{{ t('appearance.featureAccess') }}</span>
-        <span>{{ t('appearance.featureUsage') }}</span>
-        <span>{{ t('appearance.featureKeys') }}</span>
-      </div>
-    </aside>
     <!-- Background -->
     <div
       class="auth-decoration absolute inset-0 bg-gradient-to-br from-gray-50 via-primary-50/30 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
@@ -47,7 +32,7 @@
     <!-- Content Container -->
     <div class="auth-content relative z-10 w-full max-w-md">
       <!-- Logo/Brand -->
-      <div v-if="!isModern" class="auth-brand mb-8 text-center">
+      <div class="auth-brand mb-8 text-center">
         <!-- Custom Logo or Default Logo -->
         <template v-if="settingsLoaded">
           <router-link
@@ -94,7 +79,7 @@ import AppearanceControls from '@/components/custom/AppearanceControls.vue'
 import Icon from '@/components/icons/Icon.vue'
 
 const { t } = useI18n()
-const { isModern, isCredit } = useAppearance()
+const { isCredit } = useAppearance()
 
 const appStore = useAppStore()
 

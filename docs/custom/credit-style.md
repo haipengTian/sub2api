@@ -1,6 +1,6 @@
 # Credit 组件风格
 
-在侧栏底部或认证页面的「界面风格」中选择「Credit 风格」。明暗模式独立切换，刷新后保留选择。默认仍是现代风格，不覆盖已有用户偏好。
+Credit 风格已设为默认界面风格（原现代风格已移除，历史 `modern` 偏好自动回退为 `credit`）。在侧栏底部或认证页面的「界面风格」中可随时切换「Credit 风格」或「经典风格」；明暗模式独立切换，Credit 顶栏亦提供快捷明暗切换按钮。
 
 ## 从参考项目移植什么
 
@@ -121,11 +121,11 @@ API Key 查询和独立模型广场统一公共导航、内容宽度、搜索筛
 
 ## 维护入口
 
-- `frontend/src/styles/custom/credit.css`：仅在 `html[data-skin='credit']` 下生效的布局、组件及动效。外观选择器自身的宽度规则适用于三种风格。
+- `frontend/src/styles/custom/credit.css`：在 `html[data-skin='credit']` 下生效的 Credit × CDK 完整设计令牌、布局、原子组件、数据账本与动效（含经典皮肤基础色变量与公共外观控件样式）。
 - `frontend/src/styles/custom/credit-fonts.css`、`frontend/public/fonts/credit/`：字体声明与本地文件。
-- `frontend/src/composables/useAppearance.ts`：三种风格、明暗模式与存储；`isModern` 仍仅表示现代，`isEnhanced` 表示现代或 Credit 的增强展示。
-- `frontend/index.html`：挂载前恢复外观，保留后端 CSP nonce。
-- `frontend/src/components/custom/AppearanceControls.vue`：三选一入口，复用现有 Select。
+- `frontend/src/composables/useAppearance.ts`：Credit（默认）与 Classic 两种风格、明暗模式与存储；`isCredit` / `isEnhanced` 表示 Credit 增强展示。
+- `frontend/index.html`：挂载前恢复外观（默认 `credit`），保留后端 CSP nonce。
+- `frontend/src/components/custom/AppearanceControls.vue`：二选一入口（Credit / Classic），复用现有 Select。
 - `frontend/src/components/custom/CreditHome.vue`、`frontend/src/views/HomeView.vue`：Credit 默认首页及原首页模式选择；`AuthLayout.vue` 提供认证页布局和返回入口。
 - `frontend/src/components/common/{Toggle,Toast,HelpTooltip,DateRangePicker}.vue`：公共组件样式钩子、提示定位和日期面板锚点；具体展示规则在 Credit CSS 中。
 

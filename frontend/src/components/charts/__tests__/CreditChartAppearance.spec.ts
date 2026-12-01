@@ -69,10 +69,10 @@ describe('Credit charts', () => {
     expect(w.find('span.h-2.w-2').attributes('style')).toContain('rgb(220, 100, 119)')
   })
 
-  it.each(['classic', 'modern'] as const)('restores the original %s charts when switching away', async skin => {
+  it('restores the original classic charts when switching away', async () => {
     const w = render(ModelDistributionChart, { modelStats: models })
     const originalChartId = w.findComponent({ name: 'Doughnut' }).vm.$.uid
-    useAppearance().setSkin(skin)
+    useAppearance().setSkin('classic')
     await nextTick()
     const chart = w.findComponent({ name: 'Doughnut' })
     expect(chart.props('data').datasets[0].backgroundColor[0]).toBe('#3b82f6')

@@ -3,7 +3,6 @@ export default {
     style: 'Interface style',
     switchCredit: 'Credit style',
     switchClassic: 'Classic style',
-    switchModern: 'Modern style',
     expandContent: 'Expand content width',
     containContent: 'Center content',
     adminSection: 'Administration',

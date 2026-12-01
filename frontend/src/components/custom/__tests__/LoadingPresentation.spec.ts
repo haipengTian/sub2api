@@ -12,10 +12,10 @@ import { getMyPlatformQuotas } from '@/api/user'
 import AnimatedNumber from '../AnimatedNumber.vue'
 import UserDashboardCharts from '@/components/user/dashboard/UserDashboardCharts.vue'
 
-const state = vi.hoisted(() => ({ modern: true, credit: false, stats: vi.fn() }))
+const state = vi.hoisted(() => ({ credit: true, stats: vi.fn() }))
 vi.mock('@/composables/useAppearance', async () => {
   const { computed } = await import('vue')
-  return { useAppearance: () => ({ isModern: computed(() => state.modern), isCredit: computed(() => state.credit), isEnhanced: computed(() => state.modern || state.credit), isDark: computed(() => false) }) }
+  return { useAppearance: () => ({ isCredit: computed(() => state.credit), isEnhanced: computed(() => state.credit), isDark: computed(() => false) }) }
 })
 vi.mock('vue-i18n', async original => ({ ...await original<typeof import('vue-i18n')>(), useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ user: { username: 'Demo', balance: 12 }, isSimpleMode: false, refreshUser: vi.fn().mockResolvedValue(undefined) }) }))
@@ -30,7 +30,7 @@ vi.mock('vue-chartjs', () => ({ Line: { template: '<div data-test="chart" />' },
 
 const wrappers: ReturnType<typeof mount>[] = []
 beforeEach(() => {
-  setActivePinia(createPinia()); state.modern = true; state.credit = false; state.stats.mockReset()
+  setActivePinia(createPinia()); state.credit = true; state.stats.mockReset()
   vi.mocked(usageAPI.getDashboardTrend).mockResolvedValue({ trend: [] } as never)
   vi.mocked(usageAPI.getDashboardModels).mockResolvedValue({ models: [] } as never)
   vi.mocked(usageAPI.getByDateRange).mockResolvedValue({ items: [] } as never)
@@ -44,7 +44,7 @@ const tableProps = { columns: [{ key: 'name', label: 'Name' }], data: [{ id: 1, 
 
 describe('modern loading presentation', () => {
   it('shows the balance and actions in Credit without changing the classic skin', async () => {
-    state.modern = false; state.credit = true
+    state.credit = true
     state.stats.mockResolvedValueOnce({ today_requests: 286, today_actual_cost: 1.84 })
     const w = render(DashboardView, { global: { stubs: {
       AppLayout: { template: '<div><slot /></div>' }, DashboardWelcome: true,
@@ -66,7 +66,7 @@ describe('modern loading presentation', () => {
     expect(w.text()).toContain('empty.noData')
   })
   it('keeps classic table loading behaviour', async () => {
-    state.modern = false
+    state.credit = false
     const w = render(DataTable, { props: tableProps })
     await w.setProps({ loading: true })
     expect(w.text()).not.toContain('Existing key')
@@ -135,8 +135,8 @@ describe('modern loading presentation', () => {
     expect(state.stats).toHaveBeenCalledTimes(2)
     resolve({ today_requests: 300, today_actual_cost: 2 }); await flushPromises()
   })
-  it.each([true, false])('renders exact formatted money immediately when motion is disabled (modern=%s)', modern => {
-    state.modern = modern
+  it.each([true, false])('renders exact formatted money immediately when motion is disabled (credit=%s)', credit => {
+    state.credit = credit
     vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList)
     const formatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     const w = render(AnimatedNumber, { props: { value: 1.005, formatter: formatter.format } })

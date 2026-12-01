@@ -1,6 +1,6 @@
 <template>
   <AppLayout v-if="isAuthenticated">
-    <div class="mx-auto max-w-5xl space-y-6">
+    <div class="route-speed-page mx-auto max-w-5xl space-y-6">
       <!-- Header bar -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -311,8 +311,8 @@
   </AppLayout>
 
   <!-- Public standalone view for unauthenticated visitors -->
-  <div v-else class="min-h-screen bg-gray-50 text-gray-900 dark:bg-dark-950 dark:text-white">
-    <header class="glass sticky top-0 z-30 border-b border-gray-200/60 dark:border-dark-800/80">
+  <div v-else class="route-speed-page min-h-screen bg-gray-50 text-gray-900 dark:bg-dark-950 dark:text-white">
+    <header class="credit-public-nav glass sticky top-0 z-30 border-b border-gray-200/60 dark:border-dark-800/80">
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <router-link to="/home" class="flex min-w-0 items-center gap-3">
           <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-dark-800 dark:ring-dark-700">
@@ -342,7 +342,7 @@
       </div>
     </header>
 
-    <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <main class="credit-public-main mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">

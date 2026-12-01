@@ -318,7 +318,7 @@ describe('KeyUsageView subscription feature flag', () => {
       expect(wrapper.find('linearGradient stop').attributes('stop-color')).toBe('#14b8a6')
     } finally {
       wrapper.unmount()
-      setSkin('modern')
+      setSkin('credit')
     }
   })
 })

@@ -45,7 +45,7 @@ async function submitCode() {
 
 describe('RedeemView refresh after redemption', () => {
   beforeEach(() => {
-    useAppearance().setSkin('modern')
+    useAppearance().setSkin('classic')
     vi.clearAllMocks()
     redeem.mockResolvedValue({ type: 'balance', value: 20, message: 'Code applied' })
     getHistory.mockResolvedValue({ items: [], total: 0 })
@@ -55,7 +55,7 @@ describe('RedeemView refresh after redemption', () => {
   })
 
   afterEach(() => {
-    useAppearance().setSkin('modern')
+    useAppearance().setSkin('credit')
     vi.restoreAllMocks()
   })
 

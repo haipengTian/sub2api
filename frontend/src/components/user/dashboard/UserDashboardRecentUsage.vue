@@ -1,5 +1,5 @@
 <template>
-  <div class="card relative" :aria-busy="loading">
+  <div class="dashboard-recent-usage card relative" :aria-busy="loading">
     <RefreshIndicator :active="loading" />
     <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-dark-700">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ t('dashboard.recentUsage') }}</h2>

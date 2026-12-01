@@ -22,9 +22,8 @@ const { t } = useI18n()
 const { skin, isDark, setSkin, toggleDark } = useAppearance()
 const darkLabel = computed(() => t(isDark.value ? 'nav.lightMode' : 'nav.darkMode'))
 const skinOptions = computed(() => [
-  { value: 'modern', label: t('appearance.switchModern') },
-  { value: 'classic', label: t('appearance.switchClassic') },
   { value: 'credit', label: t('appearance.switchCredit') },
+  { value: 'classic', label: t('appearance.switchClassic') },
 ])
 const buttonClass = computed(() => props.stacked
   ? ['sidebar-link w-full', { 'sidebar-link-collapsed': props.collapsed }]

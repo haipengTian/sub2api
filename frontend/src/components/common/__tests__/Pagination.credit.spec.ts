@@ -5,7 +5,7 @@ import { useAppearance } from '@/composables/useAppearance'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 enableAutoUnmount(afterEach)
-afterEach(() => useAppearance().setSkin('modern'))
+afterEach(() => useAppearance().setSkin('credit'))
 
 describe('Credit pagination', () => {
   function render(total = 45) {

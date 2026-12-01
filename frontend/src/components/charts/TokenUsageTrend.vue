@@ -65,15 +65,15 @@ const props = defineProps<{
   resolved?: boolean
 }>()
 
-const { isDark: isDarkMode, isModern, isCredit, isEnhanced } = useAppearance()
+const { isDark: isDarkMode, isCredit, isEnhanced } = useAppearance()
 const { showPlaceholder } = useLoadingPresentation(() => !!props.loading, () => props.trendData.length > 0, () => !!props.resolved)
 const reducedMotion = usePreferredReducedMotion()
 
 const chartColors = computed(() => ({
   text: isDarkMode.value ? '#e5e7eb' : '#374151',
   grid: isCredit.value ? (isDarkMode.value ? '#27272a' : '#f0f0f2') : isDarkMode.value ? '#374151' : '#e5e7eb',
-  input: isCredit.value ? '#6366f1' : isModern.value ? (isDarkMode.value ? '#c3cfc6' : '#19251e') : '#3b82f6',
-  output: isModern.value ? '#509c70' : '#10b981',
+  input: isCredit.value ? '#6366f1' : '#3b82f6',
+  output: '#10b981',
   cacheCreation: '#f59e0b',
   cacheRead: '#06b6d4',
   cacheHitRate: '#8b5cf6'

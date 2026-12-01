@@ -48,16 +48,15 @@ describe('appearance preferences', () => {
     const state = await appearance()
     expect(state.skin.value).toBe('credit')
     expect(document.documentElement.dataset.skin).toBe('credit')
-    expect(state.isModern.value).toBe(false)
     expect(state.isCredit.value).toBe(true)
     expect(state.isEnhanced.value).toBe(true)
     expect(state.isDark.value).toBe(true)
   })
 
-  it('selects each of three skins without changing the color preference', async () => {
+  it('selects each of two skins without changing the color preference', async () => {
     localStorage.setItem('theme', 'light')
     const state = await appearance()
-    for (const value of ['credit', 'classic', 'modern'] as const) {
+    for (const value of ['credit', 'classic'] as const) {
       state.setSkin(value)
       expect(state.skin.value).toBe(value)
       expect(document.documentElement.dataset.skin).toBe(value)
@@ -76,12 +75,17 @@ describe('appearance preferences', () => {
     new Function(script)()
     expect(document.documentElement.dataset.skin).toBe('credit')
     expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    localStorage.setItem('sub2api-skin', 'modern')
+    new Function(script)()
+    expect(document.documentElement.dataset.skin).toBe('credit')
   })
-  it('defaults to modern without overwriting the existing dark preference', async () => {
+
+  it('defaults to credit without overwriting the existing dark preference', async () => {
     localStorage.setItem('theme', 'dark')
     const state = await appearance()
-    expect(state.skin.value).toBe('modern')
-    expect(document.documentElement.dataset.skin).toBe('modern')
+    expect(state.skin.value).toBe('credit')
+    expect(document.documentElement.dataset.skin).toBe('credit')
     expect(state.isDark.value).toBe(true)
   })
 
@@ -91,16 +95,19 @@ describe('appearance preferences', () => {
     const state = await appearance()
     expect(state.skin.value).toBe('classic')
     state.toggleSkin()
-    expect(localStorage.getItem('sub2api-skin')).toBe('modern')
+    expect(localStorage.getItem('sub2api-skin')).toBe('credit')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
     state.toggleDark()
     expect(localStorage.getItem('theme')).toBe('dark')
-    expect(state.skin.value).toBe('modern')
+    expect(state.skin.value).toBe('credit')
   })
 
-  it('falls back to modern for an unknown stored skin', async () => {
+  it('falls back to credit for legacy modern or unknown stored skins', async () => {
+    localStorage.setItem('sub2api-skin', 'modern')
+    expect((await appearance()).skin.value).toBe('credit')
+    vi.resetModules()
     localStorage.setItem('sub2api-skin', 'unknown')
-    expect((await appearance()).skin.value).toBe('modern')
+    expect((await appearance()).skin.value).toBe('credit')
   })
 
   it('shares changes across controls on the same page', async () => {
@@ -116,7 +123,7 @@ describe('appearance preferences', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     const state = await appearance()
-    expect(state.skin.value).toBe('modern')
+    expect(state.skin.value).toBe('credit')
     expect(() => state.toggleSkin()).not.toThrow()
     expect(state.skin.value).toBe('classic')
   })

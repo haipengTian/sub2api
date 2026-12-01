@@ -1,7 +1,7 @@
 import { computed, readonly, ref } from 'vue'
 
-export type Skin = 'modern' | 'classic' | 'credit'
-const skin = ref<Skin>('modern')
+export type Skin = 'credit' | 'classic'
+const skin = ref<Skin>('credit')
 const dark = ref(false)
 const fullWidth = ref(false)
 let observer: MutationObserver | undefined
@@ -17,7 +17,7 @@ function save(key: string, value: string) {
 /** Runs before mount; the skin is independent of the existing light/dark preference. */
 export function initAppearance() {
   const storedSkin = read('sub2api-skin')
-  skin.value = storedSkin === 'classic' || storedSkin === 'credit' ? storedSkin : 'modern'
+  skin.value = storedSkin === 'classic' ? 'classic' : 'credit'
   fullWidth.value = read('sub2api-credit-full-width') === 'true'
   document.documentElement.dataset.contentWidth = fullWidth.value ? 'full' : 'contained'
   const theme = read('theme')
@@ -39,12 +39,12 @@ export function useAppearance() {
     save('sub2api-credit-full-width', String(fullWidth.value))
   }
   function setSkin(value: Skin) {
-    skin.value = value
-    document.documentElement.dataset.skin = value
-    save('sub2api-skin', value)
+    skin.value = value === 'classic' ? 'classic' : 'credit'
+    document.documentElement.dataset.skin = skin.value
+    save('sub2api-skin', skin.value)
   }
   function toggleSkin() {
-    setSkin(skin.value === 'modern' ? 'classic' : 'modern')
+    setSkin(skin.value === 'credit' ? 'classic' : 'credit')
   }
   function toggleDark() {
     dark.value = !document.documentElement.classList.contains('dark')
@@ -53,7 +53,6 @@ export function useAppearance() {
   }
   return {
     skin: readonly(skin),
-    isModern: computed(() => skin.value === 'modern'),
     isCredit: computed(() => skin.value === 'credit'),
     isEnhanced: computed(() => skin.value !== 'classic'),
     isDark: readonly(dark), setSkin, toggleSkin, toggleDark,

@@ -42,8 +42,8 @@ describe('chart presentation contract', () => {
     expect(result.interaction).toBe(options.interaction)
   })
 
-  it.each(['classic', 'modern'] as const)('returns original objects for %s', skin => {
-    useAppearance().setSkin(skin)
+  it('returns original objects for classic', () => {
+    useAppearance().setSkin('classic')
     const { themeData, themeOptions, themeColor } = useChartAppearance()
     const data: ChartData<'bar'> = { datasets: [{ data: [4], backgroundColor: '#3b82f6' }] }
     const options: ChartOptions<'bar'> = { animation: false }
@@ -70,8 +70,6 @@ describe('chart presentation contract', () => {
     motion.value = 'reduce'
     expect(chartAppearanceKey.value).toBe('credit')
     useAppearance().setSkin('classic')
-    expect(chartAppearanceKey.value).toBe('original')
-    useAppearance().setSkin('modern')
     expect(chartAppearanceKey.value).toBe('original')
   })
 

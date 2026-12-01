@@ -9,12 +9,12 @@
       // Apply appearance before styles paint; the backend substitutes the CSP nonce.
       try {
         const skin = localStorage.getItem('sub2api-skin')
-        document.documentElement.dataset.skin = skin === 'classic' || skin === 'credit' ? skin : 'modern'
+        document.documentElement.dataset.skin = skin === 'classic' ? 'classic' : 'credit'
         document.documentElement.dataset.contentWidth = localStorage.getItem('sub2api-credit-full-width') === 'true' ? 'full' : 'contained'
         const theme = localStorage.getItem('theme')
         document.documentElement.classList.toggle('dark', theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches))
       } catch {
-        document.documentElement.dataset.skin = 'modern'
+        document.documentElement.dataset.skin = 'credit'
       }
     </script>
   </head>
