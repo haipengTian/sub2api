@@ -8,6 +8,7 @@ import batchImage from './batchImage'
 import admin from './admin'
 import misc from './misc'
 import appearance from './appearance'
+import routeSpeed from './routeSpeed'
 
 export default {
   adminAccessKeys,
@@ -20,4 +21,5 @@ export default {
   admin,
   ...misc,
   ...appearance,
+  ...routeSpeed,
 }

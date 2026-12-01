@@ -6,6 +6,9 @@
         <span>{{ siteName }}</span>
       </router-link>
       <nav class="credit-home-nav" :aria-label="t('appearance.homeNavigation')">
+        <router-link to="/speed-test" class="credit-home-doc" :aria-label="t('nav.routeSpeed')">
+          <Icon name="bolt" size="md" /><span>{{ t('nav.routeSpeed') }}</span>
+        </router-link>
         <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="credit-home-doc" :aria-label="t('home.viewDocs')">
           <Icon name="book" size="md" /><span>{{ t('home.docs') }}</span>
         </a>

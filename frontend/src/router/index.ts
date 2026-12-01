@@ -185,6 +185,18 @@ const routes: RouteRecordRaw[] = [
       titleKey: 'modelPlaza.title'
     }
   },
+  {
+    path: '/speed-test',
+    alias: '/route-speed',
+    name: 'RouteSpeed',
+    component: () => import('@/views/RouteSpeedView.vue'),
+    meta: {
+      requiresAuth: false,
+      title: 'Route Speed Test',
+      titleKey: 'routeSpeed.title',
+      descriptionKey: 'routeSpeed.subtitle'
+    }
+  },
 
   // ==================== User Routes ====================
   {

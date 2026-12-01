@@ -406,3 +406,53 @@ func TestNormalizeOrigins(t *testing.T) {
 		})
 	}
 }
+
+func TestCORSPublicHealthProbeEndpoint(t *testing.T) {
+	for _, allowedOrigins := range [][]string{nil, {"https://console.example.com"}, {"*"}} {
+		middleware := CORS(config.CORSConfig{AllowedOrigins: allowedOrigins, AllowCredentials: true})
+		for _, method := range []string{http.MethodGet, http.MethodHead, http.MethodOptions} {
+			t.Run(method, func(t *testing.T) {
+				w := httptest.NewRecorder()
+				w.Header().Set("Access-Control-Allow-Credentials", "true")
+				c, _ := gin.CreateTestContext(w)
+				c.Request = httptest.NewRequest(method, "/health?t=123", nil)
+				c.Request.Header.Set("Origin", "https://proxy-yh.example.com:8443")
+				if method == http.MethodOptions {
+					c.Request.Header.Set("Access-Control-Request-Method", http.MethodGet)
+				}
+
+				middleware(c)
+
+				assert.Equal(t, "*", w.Header().Get("Access-Control-Allow-Origin"))
+				assert.Empty(t, w.Header().Get("Access-Control-Allow-Credentials"))
+				assert.Equal(t, "GET, HEAD, OPTIONS", w.Header().Get("Access-Control-Allow-Methods"))
+				if method == http.MethodOptions {
+					assert.Equal(t, http.StatusNoContent, w.Code)
+					assert.True(t, c.IsAborted())
+				} else {
+					assert.False(t, c.IsAborted())
+				}
+			})
+		}
+	}
+}
+
+func TestCORSPublicHealthProbeRejectsUnsupportedMethodsAndPaths(t *testing.T) {
+	middleware := CORS(config.CORSConfig{AllowedOrigins: []string{"https://console.example.com"}, AllowCredentials: true})
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request = httptest.NewRequest(http.MethodOptions, "/health", nil)
+	c.Request.Header.Set("Origin", "https://other.example.com")
+	c.Request.Header.Set("Access-Control-Request-Method", http.MethodPost)
+	middleware(c)
+	assert.Equal(t, http.StatusForbidden, w.Code)
+	assert.Empty(t, w.Header().Get("Access-Control-Allow-Origin"))
+
+	w2 := httptest.NewRecorder()
+	c2, _ := gin.CreateTestContext(w2)
+	c2.Request = httptest.NewRequest(http.MethodGet, "/health/", nil)
+	c2.Request.Header.Set("Origin", "https://other.example.com")
+	middleware(c2)
+	assert.Empty(t, w2.Header().Get("Access-Control-Allow-Origin"))
+}

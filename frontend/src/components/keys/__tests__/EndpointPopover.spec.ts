@@ -33,6 +33,11 @@ describe('EndpointPopover', () => {
 
   it('将说明提示渲染到 URL 上方而不是旧的 title 图标上', () => {
     const wrapper = mount(EndpointPopover, {
+      global: {
+        stubs: {
+          RouterLink: { template: '<a><slot /></a>' },
+        },
+      },
       props: {
         apiBaseUrl: 'https://default.example.com/v1',
         customEndpoints: [
@@ -53,6 +58,11 @@ describe('EndpointPopover', () => {
 
   it('点击 URL 后会复制并切换为已复制提示', async () => {
     const wrapper = mount(EndpointPopover, {
+      global: {
+        stubs: {
+          RouterLink: { template: '<a><slot /></a>' },
+        },
+      },
       props: {
         apiBaseUrl: 'https://default.example.com/v1',
         customEndpoints: [],

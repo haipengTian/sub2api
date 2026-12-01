@@ -66,6 +66,25 @@ func CORS(cfg config.CORSConfig) gin.HandlerFunc {
 	allowHeadersValue := strings.Join(allowHeaders, ", ")
 
 	return func(c *gin.Context) {
+		// Public /health probe carries no credentials and is used by the
+		// route speed-test page to compare latency across multiple domains.
+		if isPublicHealthProbePath(c.Request.URL.EscapedPath()) &&
+			(c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead || c.Request.Method == http.MethodOptions) {
+			if requested := c.GetHeader("Access-Control-Request-Method"); c.Request.Method == http.MethodOptions && requested != "" && requested != http.MethodGet && requested != http.MethodHead {
+				c.AbortWithStatus(http.StatusForbidden)
+				return
+			}
+			c.Header("Access-Control-Allow-Origin", "*")
+			c.Writer.Header().Del("Access-Control-Allow-Credentials")
+			c.Header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+			c.Header("Access-Control-Max-Age", "86400")
+			if c.Request.Method == http.MethodOptions {
+				c.AbortWithStatus(http.StatusNoContent)
+				return
+			}
+			c.Next()
+			return
+		}
 		// OAuth discovery and public-client protocol endpoints use no browser
 		// session credentials. Keep this exception exact so consent and account
 		// management APIs retain the configured origin policy.
@@ -121,6 +140,10 @@ func CORS(cfg config.CORSConfig) gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+func isPublicHealthProbePath(path string) bool {
+	return path == "/health"
 }
 
 func publicMCPOAuthMethod(path string) string {

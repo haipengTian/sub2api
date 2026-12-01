@@ -137,5 +137,14 @@ onBeforeUnmount(() => {
         </a>
       </div>
     </div>
+    <router-link
+      to="/speed-test"
+      class="inline-flex items-center gap-1 rounded-lg border border-primary-200 bg-primary-50/70 px-2.5 py-1.5 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-100 dark:border-primary-800/70 dark:bg-primary-950/40 dark:text-primary-300 dark:hover:bg-primary-900/50"
+    >
+      <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+      <span>{{ t('routeSpeed.actions.compareInPage') }}</span>
+    </router-link>
   </div>
 </template>
