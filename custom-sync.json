@@ -1,15 +1,12 @@
 {
   "upstream_tag": "v0.2.26",
   "upstream_sha": "9494105c7e350937a61bd78b3f913a5a10867f58",
-  "base_sha": "094f2117c8c7fa2adc566d98757534a574cf36cf",
-  "branch": "codex/sync-v0.2.26-custom.1-46185979544-1",
-  "tag": "v0.2.26-custom.1",
-  "status": "conflict",
-  "conflicts": [
-    "frontend/src/components/common/HelpTooltip.vue"
-  ],
-  "candidate_sha": "c5c41ab0320dc30b0c53666fe19981ce2ddaaa45",
-  "checked_at": "2026-11-28T20:21:51.742035+00:00",
-  "run_id": "46185979544",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/46185979544"
+  "base_sha": "e986c9a012c953f17607a9be5a814d2953c75269",
+  "candidate_sha": "e986c9a012c953f17607a9be5a814d2953c75269",
+  "tag": "v0.2.26-custom.2",
+  "status": "published",
+  "conflicts": [],
+  "checked_at": "2026-12-02T03:08:07.716639+00:00",
+  "run_id": "46800268054",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/46800268054"
 }
