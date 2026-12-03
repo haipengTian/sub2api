@@ -1,12 +1,15 @@
 {
-  "upstream_tag": "v0.2.26",
-  "upstream_sha": "9494105c7e350937a61bd78b3f913a5a10867f58",
+  "upstream_tag": "v0.2.27",
+  "upstream_sha": "4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5",
   "base_sha": "e986c9a012c953f17607a9be5a814d2953c75269",
-  "candidate_sha": "e986c9a012c953f17607a9be5a814d2953c75269",
-  "tag": "v0.2.26-custom.2",
-  "status": "published",
-  "conflicts": [],
-  "checked_at": "2026-12-02T03:08:07.716639+00:00",
-  "run_id": "46800268054",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/46800268054"
+  "branch": "codex/sync-v0.2.27-custom.1-47061639951-1",
+  "tag": "v0.2.27-custom.1",
+  "status": "manual_review",
+  "conflicts": [
+    ".github/workflows/release.yml"
+  ],
+  "candidate_sha": "f2d4f3d2dc15a914b6eb2755e865083faafed882",
+  "checked_at": "2026-12-03T07:53:27.987849+00:00",
+  "run_id": "47061639951",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/47061639951"
 }
