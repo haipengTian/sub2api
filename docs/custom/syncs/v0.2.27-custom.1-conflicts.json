@@ -1,0 +1,11 @@
+{
+  "upstream_tag": "v0.2.27",
+  "upstream_sha": "4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5",
+  "base_sha": "e986c9a012c953f17607a9be5a814d2953c75269",
+  "branch": "codex/sync-v0.2.27-custom.1-47061639951-1",
+  "tag": "v0.2.27-custom.1",
+  "status": "manual_review",
+  "conflicts": [
+    ".github/workflows/release.yml"
+  ]
+}
