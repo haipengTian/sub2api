@@ -39,4 +39,22 @@ describe('announcement read confirmation', () => {
     expect(wrapper.find('.markdown-body').exists()).toBe(false)
     expect(useAnnouncementStore().unreadCount).toBe(0)
   })
+
+  it('exposes Credit × CDK presentation hooks on bell trigger, list modal, and detail modal', async () => {
+    markRead.mockResolvedValue(undefined)
+    const wrapper = mount(AnnouncementBell, { global: { stubs: { Teleport: true, Transition: true, Icon: true } } })
+    const trigger = wrapper.get('button.announcement-bell-trigger')
+    expect(trigger.attributes('data-unread')).toBe('true')
+
+    await trigger.trigger('click')
+    expect(wrapper.find('.announcement-list-overlay[role="dialog"]').exists()).toBe(true)
+    expect(wrapper.find('.announcement-list-card').exists()).toBe(true)
+    expect(wrapper.find('.announcement-modal-item-unread').exists()).toBe(true)
+
+    await wrapper.get('.announcement-modal-item').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.announcement-detail-overlay[role="dialog"]').exists()).toBe(true)
+    expect(wrapper.find('.announcement-detail-card').exists()).toBe(true)
+    expect(wrapper.find('.announcement-popup-content .announcement-markdown').exists()).toBe(true)
+  })
 })

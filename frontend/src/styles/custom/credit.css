@@ -431,6 +431,361 @@ html[data-skin='credit'] :is(.modal-body, .dialog-body) { min-height: 0; overscr
 html[data-skin='credit'] :is(.modal-enter-active .modal-content, .modal-leave-active .modal-content) { transition-duration: 200ms; }
 html[data-skin='credit'] :is(.modal-enter-active, .modal-leave-active) { transition-duration: 200ms; }
 
+/* Announcement Popup, Bell & Detail Modals (Credit × CDK surface dialog) */
+html[data-skin='credit'] .announcement-bell-trigger {
+  border-radius: var(--credit-radius-md);
+  color: var(--credit-muted-foreground);
+  transition: background-color 160ms, color 160ms;
+}
+html[data-skin='credit'] .announcement-bell-trigger:hover {
+  background: var(--credit-muted);
+  color: var(--credit-foreground);
+  transform: none;
+}
+html[data-skin='credit'] .announcement-bell-trigger[data-unread='true'] { color: var(--credit-accent); }
+html[data-skin='credit'] .announcement-bell-dot { top: 7px; right: 7px; width: 7px; height: 7px; }
+html[data-skin='credit'] .announcement-bell-dot-ping { display: none; }
+html[data-skin='credit'] .announcement-bell-dot-core {
+  width: 7px; height: 7px;
+  background: var(--credit-accent);
+  box-shadow: 0 0 0 2px var(--credit-background);
+}
+
+html[data-skin='credit'] :is(.announcement-popup-overlay, .announcement-modal-overlay) {
+  align-items: center;
+  padding: 16px;
+  background: rgba(9, 9, 11, 0.24);
+  background-image: none;
+  backdrop-filter: blur(3px);
+}
+html[data-skin='credit'].dark :is(.announcement-popup-overlay, .announcement-modal-overlay) {
+  background: rgba(0, 0, 0, 0.62);
+  background-image: none;
+}
+html[data-skin='credit'] :is(.announcement-popup-card, .announcement-modal-card) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--credit-border);
+  border-radius: var(--credit-radius-dialog);
+  background: var(--credit-background);
+  color: var(--credit-foreground);
+  box-shadow: 0 24px 60px rgba(9, 9, 11, 0.14);
+  --tw-ring-shadow: 0 0 #0000;
+}
+html[data-skin='credit'].dark :is(.announcement-popup-card, .announcement-modal-card) {
+  background: var(--credit-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+}
+html[data-skin='credit'] .announcement-popup-card { max-width: 600px; }
+html[data-skin='credit'] .announcement-list-card { max-width: 580px; }
+html[data-skin='credit'] .announcement-detail-card { max-width: 700px; }
+
+html[data-skin='credit'] :is(.announcement-popup-decor, .announcement-modal-decor) { display: none; }
+
+html[data-skin='credit'] :is(.announcement-popup-header, .announcement-modal-header) {
+  flex-shrink: 0;
+  padding: 22px 24px 18px;
+  background: transparent;
+  background-image: none;
+  border-bottom: 1px dashed var(--credit-border);
+}
+html[data-skin='credit'] .announcement-popup-eyebrow { margin-bottom: 12px; gap: 10px; }
+html[data-skin='credit'] :is(.announcement-popup-icon, .announcement-modal-icon) {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--credit-selected);
+  background-image: none;
+  color: var(--credit-accent);
+  border: 1px solid color-mix(in srgb, var(--credit-accent) 22%, transparent);
+  box-shadow: none;
+}
+html[data-skin='credit'] :is(.announcement-popup-icon, .announcement-modal-icon) svg { width: 17px; height: 17px; }
+html[data-skin='credit'] .announcement-popup-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--credit-selected);
+  background-image: none;
+  color: var(--credit-accent);
+  border: 1px solid color-mix(in srgb, var(--credit-accent) 24%, transparent);
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+html[data-skin='credit'] .announcement-popup-badge-ping { background: var(--credit-accent); opacity: .4; }
+html[data-skin='credit'] .announcement-popup-badge-dot { background: var(--credit-accent); }
+html[data-skin='credit'] .announcement-detail-category {
+  padding: 3px 8px;
+  border-radius: var(--credit-radius-sm);
+  background: var(--credit-muted);
+  border: 1px solid var(--credit-border-soft);
+  color: var(--credit-muted-foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+html[data-skin='credit'] :is(.announcement-popup-title, .announcement-modal-title) {
+  color: var(--credit-foreground);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+html[data-skin='credit'] .announcement-popup-title {
+  margin-bottom: 8px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+html[data-skin='credit'] .announcement-modal-title { font-size: 16px; line-height: 1.3; }
+html[data-skin='credit'] .announcement-modal-subtitle { margin-top: 6px; font-size: 12.5px; color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .announcement-modal-count { color: var(--credit-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+html[data-skin='credit'] .announcement-popup-meta {
+  font-size: 12.5px;
+  color: var(--credit-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+html[data-skin='credit'] .announcement-popup-meta svg { width: 14px; height: 14px; color: var(--credit-muted-foreground); }
+
+html[data-skin='credit'] .announcement-modal-close {
+  width: 34px; height: 34px;
+  border-radius: var(--credit-radius-md);
+  background: transparent;
+  color: var(--credit-muted-foreground);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-skin='credit'] .announcement-modal-close:hover {
+  background: var(--credit-muted);
+  color: var(--credit-foreground);
+  box-shadow: none;
+}
+
+html[data-skin='credit'] .announcement-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 54vh;
+  padding: 20px 24px;
+  background: transparent;
+  overscroll-behavior: contain;
+}
+html[data-skin='credit'] .announcement-popup-accent { display: none; }
+html[data-skin='credit'] .announcement-popup-content {
+  padding: 16px 18px;
+  border: 1px dashed var(--credit-border);
+  border-radius: var(--credit-radius-lg);
+  background: var(--credit-subtle);
+}
+
+/* Credit Markdown inside announcement popup & detail */
+html[data-skin='credit'] .announcement-markdown {
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--credit-foreground);
+}
+html[data-skin='credit'] .announcement-markdown :is(h1, h2, h3, h4) {
+  color: var(--credit-foreground);
+  letter-spacing: -.02em;
+  border-color: var(--credit-border);
+}
+html[data-skin='credit'] .announcement-markdown h1 { font-size: 18px; margin: 16px 0 10px; padding-bottom: 8px; }
+html[data-skin='credit'] .announcement-markdown h2 { font-size: 16px; margin: 14px 0 8px; padding-bottom: 6px; }
+html[data-skin='credit'] .announcement-markdown h3 { font-size: 14.5px; margin: 12px 0 6px; }
+html[data-skin='credit'] .announcement-markdown h4 { font-size: 13.5px; margin: 10px 0 6px; }
+html[data-skin='credit'] .announcement-markdown > :first-child { margin-top: 0; }
+html[data-skin='credit'] .announcement-markdown > :last-child { margin-bottom: 0; }
+html[data-skin='credit'] .announcement-markdown p { margin-bottom: 10px; color: var(--credit-foreground); }
+html[data-skin='credit'] .announcement-markdown :is(ul, ol) { margin-bottom: 10px; }
+html[data-skin='credit'] .announcement-markdown li { color: var(--credit-foreground); }
+html[data-skin='credit'] .announcement-markdown li::marker { color: var(--credit-accent); }
+html[data-skin='credit'] .announcement-markdown a {
+  color: var(--credit-accent);
+  text-decoration-color: color-mix(in srgb, var(--credit-accent) 35%, transparent);
+}
+html[data-skin='credit'] .announcement-markdown a:hover { text-decoration-color: var(--credit-accent); }
+html[data-skin='credit'] .announcement-markdown blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--credit-accent);
+  border-radius: 0 var(--credit-radius-md) var(--credit-radius-md) 0;
+  background: var(--credit-selected);
+  color: var(--credit-foreground);
+  font-style: normal;
+}
+html[data-skin='credit'] .announcement-markdown blockquote::before { display: none; }
+html[data-skin='credit'] .announcement-markdown code {
+  padding: 2px 6px;
+  border-radius: var(--credit-radius-sm);
+  border: 1px solid var(--credit-border-soft);
+  background: var(--credit-muted);
+  color: var(--credit-accent);
+  font-size: 12.5px;
+}
+html[data-skin='credit'] .announcement-markdown pre {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--credit-border);
+  background: var(--credit-surface);
+}
+html[data-skin='credit'] .announcement-markdown pre code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--credit-foreground);
+}
+html[data-skin='credit'] .announcement-markdown hr { margin: 16px 0; border-top: 1px dashed var(--credit-border); }
+html[data-skin='credit'] .announcement-markdown table {
+  border-color: var(--credit-border);
+  border-radius: var(--credit-radius-md);
+  background: var(--credit-surface);
+}
+html[data-skin='credit'] .announcement-markdown th {
+  background: var(--credit-muted);
+  background-image: none;
+  color: var(--credit-foreground);
+  border-color: var(--credit-border);
+  font-size: 12.5px;
+}
+html[data-skin='credit'] .announcement-markdown td { border-color: var(--credit-border); font-size: 13px; }
+html[data-skin='credit'] .announcement-markdown tbody tr:hover { background: var(--credit-subtle); }
+html[data-skin='credit'] .announcement-markdown strong { color: var(--credit-foreground); }
+html[data-skin='credit'] .announcement-markdown em { color: var(--credit-muted-foreground); }
+
+/* Footer & action buttons */
+html[data-skin='credit'] .announcement-popup-footer {
+  flex-shrink: 0;
+  padding: 14px 24px;
+  background: var(--credit-subtle);
+  border-top: 1px dashed var(--credit-border);
+}
+html[data-skin='credit'] :is(.announcement-popup-action, .announcement-modal-mark-all) {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--credit-radius-md);
+  background: var(--credit-accent);
+  background-image: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+  transition: background-color 160ms, transform 120ms, opacity 160ms;
+}
+html[data-skin='credit'] :is(.announcement-popup-action, .announcement-modal-mark-all):hover:not(:disabled) {
+  background: var(--credit-accent-hover);
+  background-image: none;
+  box-shadow: none;
+  transform: none;
+}
+html[data-skin='credit'] :is(.announcement-popup-action, .announcement-modal-mark-all):active:not(:disabled) {
+  transform: scale(.985);
+}
+html[data-skin='credit'].dark :is(.announcement-popup-action, .announcement-modal-mark-all) {
+  background: #6f63f6;
+  color: #fff;
+}
+html[data-skin='credit'].dark :is(.announcement-popup-action, .announcement-modal-mark-all):hover:not(:disabled) {
+  background: #7f74ff;
+}
+html[data-skin='credit'] .announcement-modal-mark-all { min-height: 32px; padding: 0 12px; font-size: 12px; }
+html[data-skin='credit'] .announcement-detail-secondary {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--credit-radius-md);
+  border: 1px solid var(--credit-border);
+  background: var(--credit-surface);
+  color: var(--credit-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--credit-shadow);
+}
+html[data-skin='credit'] .announcement-detail-secondary:hover {
+  background: var(--credit-muted);
+  box-shadow: var(--credit-shadow);
+}
+html[data-skin='credit'] .announcement-detail-hint { font-size: 12px; color: var(--credit-muted-foreground); }
+
+/* Announcement list modal items & states */
+html[data-skin='credit'] .announcement-modal-body { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+html[data-skin='credit'] .announcement-modal-spinner {
+  width: 32px; height: 32px;
+  border-width: 2.5px;
+  border-color: var(--credit-border);
+  border-top-color: var(--credit-accent);
+}
+html[data-skin='credit'] .announcement-modal-spinner-pulse { display: none; }
+html[data-skin='credit'] .announcement-modal-item {
+  min-height: 64px !important;
+  padding: 14px 20px;
+  gap: 14px;
+  border-bottom: 1px dashed var(--credit-border-soft);
+  cursor: pointer;
+}
+html[data-skin='credit'] .announcement-modal-item:last-child { border-bottom: 0; }
+html[data-skin='credit'] .announcement-modal-item:hover { background: var(--credit-subtle); }
+html[data-skin='credit'] .announcement-modal-item-unread {
+  background: color-mix(in srgb, var(--credit-accent) 4.5%, transparent);
+}
+html[data-skin='credit'] .announcement-modal-item-unread:hover {
+  background: color-mix(in srgb, var(--credit-accent) 8%, transparent);
+}
+html[data-skin='credit'] .announcement-modal-item-bar {
+  width: 2px;
+  background: var(--credit-accent);
+  background-image: none;
+}
+html[data-skin='credit'] .announcement-modal-item-icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+html[data-skin='credit'] .announcement-modal-item-icon svg { width: 16px; height: 16px; }
+html[data-skin='credit'] .announcement-modal-item-icon-unread {
+  background: var(--credit-selected);
+  background-image: none;
+  color: var(--credit-accent);
+  border: 1px solid color-mix(in srgb, var(--credit-accent) 22%, transparent);
+}
+html[data-skin='credit'] .announcement-modal-item-ping { display: none; }
+html[data-skin='credit'] .announcement-modal-item-icon-read {
+  background: var(--credit-muted);
+  color: var(--credit-muted-foreground);
+  border: 1px solid var(--credit-border-soft);
+}
+html[data-skin='credit'] .announcement-modal-item-title { font-size: 13.5px; font-weight: 500; color: var(--credit-foreground); }
+html[data-skin='credit'] .announcement-modal-item-unread .announcement-modal-item-title { font-weight: 600; }
+html[data-skin='credit'] .announcement-modal-item-time { font-size: 12px; color: var(--credit-muted-foreground); font-variant-numeric: tabular-nums; }
+html[data-skin='credit'] .announcement-modal-item-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--credit-selected);
+  color: var(--credit-accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+html[data-skin='credit'] .announcement-modal-badge-ping { display: none; }
+html[data-skin='credit'] .announcement-modal-badge-dot { background: var(--credit-accent); }
+html[data-skin='credit'] .announcement-modal-item-arrow { width: 16px; height: 16px; color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .announcement-modal-empty { padding: 48px 24px; }
+html[data-skin='credit'] .announcement-modal-empty-icon {
+  width: 52px; height: 52px;
+  border-radius: var(--credit-radius-lg);
+  background: var(--credit-subtle);
+  background-image: none;
+  border: 1px dashed var(--credit-border);
+  color: var(--credit-muted-foreground);
+}
+html[data-skin='credit'] .announcement-modal-empty-check { display: none; }
+html[data-skin='credit'] .announcement-modal-empty-title { font-size: 14px; font-weight: 600; color: var(--credit-foreground); }
+html[data-skin='credit'] .announcement-modal-empty-desc { font-size: 12.5px; color: var(--credit-muted-foreground); }
+
+html[data-skin='credit'] :is(.popup-fade-enter-active, .popup-fade-leave-active, .modal-fade-enter-active, .modal-fade-leave-active) {
+  transition: opacity 200ms ease-out;
+}
+html[data-skin='credit'] :is(.popup-fade-enter-active, .popup-fade-leave-active, .modal-fade-enter-active, .modal-fade-leave-active) > div {
+  transition: transform 200ms cubic-bezier(.16, 1, .3, 1), opacity 200ms ease-out;
+}
+html[data-skin='credit'] :is(.popup-fade-enter-from, .popup-fade-leave-to, .modal-fade-enter-from, .modal-fade-leave-to) > div {
+  transform: scale(.96) translateY(4px);
+}
+
 /* Onboarding Driver.js popover unified in Credit style */
 html[data-skin='credit'] .driver-popover.theme-tour-popover {
   border-radius: 14px !important; background-color: var(--credit-surface) !important;
@@ -1059,6 +1414,14 @@ html[data-skin='credit'] :is(.modern-action-tile, .modern-admin-action):nth-chil
   html[data-skin='credit'] .auth-appearance .btn { font-size: 12px; }
   html[data-skin='credit'] .auth-content { padding-inline: 8px; }
   html[data-skin='credit'] .table-page-filters .w-40 { width: calc(50% - 6px); }
+  html[data-skin='credit'] :is(.announcement-popup-header, .announcement-modal-header) { padding: 18px 16px 14px; }
+  html[data-skin='credit'] .announcement-popup-title { font-size: 17px; }
+  html[data-skin='credit'] .announcement-popup-body { padding: 16px; }
+  html[data-skin='credit'] .announcement-popup-content { padding: 14px; }
+  html[data-skin='credit'] .announcement-popup-footer { padding: 12px 16px; }
+  html[data-skin='credit'] .announcement-detail-footer-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  html[data-skin='credit'] .announcement-detail-actions { justify-content: flex-end; }
+  html[data-skin='credit'] .announcement-modal-item { padding: 12px 16px; }
 }
 @media (max-width: 359px) {
   html[data-skin='credit'] .auth-appearance .btn { min-width: 44px; justify-content: center; }

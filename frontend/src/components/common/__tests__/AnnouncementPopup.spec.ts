@@ -11,6 +11,10 @@ const announcementMarkdownStyles = readFileSync(
   resolve(process.cwd(), 'src/styles/announcement-markdown.css'),
   'utf8',
 )
+const creditStyles = readFileSync(
+  resolve(process.cwd(), 'src/styles/custom/credit.css'),
+  'utf8',
+)
 
 vi.mock('vue-i18n', async () => {
   const actual = await vi.importActual<typeof import('vue-i18n')>('vue-i18n')
@@ -124,6 +128,25 @@ describe('AnnouncementPopup', () => {
 
     expect(dismissPopup).toHaveBeenCalledTimes(1)
     expect(wrapper.emitted('close')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('exposes Credit × CDK presentation hooks for the announcement popup', async () => {
+    const store = useAnnouncementStore()
+    store.currentPopup = announcement
+    const wrapper = mount(AnnouncementPopup)
+    await wrapper.vm.$nextTick()
+
+    const overlay = document.body.querySelector('.announcement-popup-overlay')
+    expect(overlay?.getAttribute('role')).toBe('dialog')
+    expect(overlay?.getAttribute('aria-modal')).toBe('true')
+    expect(document.body.querySelector('.announcement-popup-card')).not.toBeNull()
+    expect(document.body.querySelector('.announcement-popup-header')).not.toBeNull()
+    expect(document.body.querySelector('.announcement-popup-content .announcement-markdown')).not.toBeNull()
+    expect(document.body.querySelector('.announcement-popup-footer .announcement-popup-action')).not.toBeNull()
+    expect(creditStyles).toContain("html[data-skin='credit'] .announcement-popup-card")
+    expect(creditStyles).toContain("html[data-skin='credit'] .announcement-markdown")
+
     wrapper.unmount()
   })
 })
