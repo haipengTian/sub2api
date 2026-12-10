@@ -1,8 +1,5 @@
 export default {
   appearance: {
-    style: 'Interface style',
-    switchCredit: 'Credit style',
-    switchClassic: 'Classic style',
     expandContent: 'Expand content width',
     containContent: 'Center content',
     adminSection: 'Administration',

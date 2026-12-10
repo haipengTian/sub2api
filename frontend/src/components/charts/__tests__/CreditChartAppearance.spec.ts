@@ -68,16 +68,4 @@ describe('Credit charts', () => {
     expect(color).toBe('#dc6477')
     expect(w.find('span.h-2.w-2').attributes('style')).toContain('rgb(220, 100, 119)')
   })
-
-  it('restores the original classic charts when switching away', async () => {
-    const w = render(ModelDistributionChart, { modelStats: models })
-    const originalChartId = w.findComponent({ name: 'Doughnut' }).vm.$.uid
-    useAppearance().setSkin('classic')
-    await nextTick()
-    const chart = w.findComponent({ name: 'Doughnut' })
-    expect(chart.props('data').datasets[0].backgroundColor[0]).toBe('#3b82f6')
-    expect(chart.props('options').cutout).toBeUndefined()
-    // vue-chartjs merges rather than removes options; a new instance clears Credit fields.
-    expect(chart.vm.$.uid).not.toBe(originalChartId)
-  })
 })

@@ -42,16 +42,6 @@ describe('chart presentation contract', () => {
     expect(result.interaction).toBe(options.interaction)
   })
 
-  it('returns original objects for classic', () => {
-    useAppearance().setSkin('classic')
-    const { themeData, themeOptions, themeColor } = useChartAppearance()
-    const data: ChartData<'bar'> = { datasets: [{ data: [4], backgroundColor: '#3b82f6' }] }
-    const options: ChartOptions<'bar'> = { animation: false }
-    expect(themeData('bar', data)).toBe(data)
-    expect(themeOptions('bar', options)).toBe(options)
-    expect(themeColor('#3b82f6')).toBe('#3b82f6')
-  })
-
   it('keeps unknown colors and semantic categories, with responsive dark colors', () => {
     const { themeColor } = useChartAppearance()
     expect(themeColor('custom-color')).toBe('custom-color')
@@ -63,14 +53,12 @@ describe('chart presentation contract', () => {
     expect(themeColor('#10b981')).toBe('#5cc9b3')
   })
 
-  it('rebuilds only at the Credit boundary, not on dark or motion changes', () => {
+  it('keeps chart appearance key stable across dark and motion changes', () => {
     const { chartAppearanceKey } = useChartAppearance()
     expect(chartAppearanceKey.value).toBe('credit')
     useAppearance().toggleDark()
     motion.value = 'reduce'
     expect(chartAppearanceKey.value).toBe('credit')
-    useAppearance().setSkin('classic')
-    expect(chartAppearanceKey.value).toBe('original')
   })
 
   it('disables entry, hover and visibility animation when reduced motion is requested', () => {

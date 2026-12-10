@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import RedeemView from '../RedeemView.vue'
 import Pagination from '@/components/common/Pagination.vue'
-import { useAppearance } from '@/composables/useAppearance'
 
 const { redeem, getHistory, refreshUser, fetchActiveSubscriptions, showError, showWarning, showSuccess } = vi.hoisted(() => ({
   redeem: vi.fn(),
@@ -45,7 +44,6 @@ async function submitCode() {
 
 describe('RedeemView refresh after redemption', () => {
   beforeEach(() => {
-    useAppearance().setSkin('classic')
     vi.clearAllMocks()
     redeem.mockResolvedValue({ type: 'balance', value: 20, message: 'Code applied' })
     getHistory.mockResolvedValue({ items: [], total: 0 })
@@ -55,12 +53,10 @@ describe('RedeemView refresh after redemption', () => {
   })
 
   afterEach(() => {
-    useAppearance().setSkin('credit')
     vi.restoreAllMocks()
   })
 
   it('uses shared pagination in Credit and keeps the existing server paging contract', async () => {
-    useAppearance().setSkin('credit')
     getHistory.mockResolvedValue({ items: [], total: 81 })
     const wrapper = mount(RedeemView, {
       global: { stubs: { AppLayout: { template: '<div><slot /></div>' }, Icon: true } },
@@ -119,32 +115,32 @@ describe('RedeemView refresh after redemption', () => {
       global: { stubs: { AppLayout: { template: '<div><slot /></div>' }, Icon: true } },
     })
     await flushPromises()
-    const button = (text: string) => wrapper.findAll('button').find(b => b.text() === text)!
+    const pagination = wrapper.getComponent(Pagination)
+    const navButton = (label: string) => wrapper.get(`button[aria-label="${label}"]`)
     expect(getHistory).toHaveBeenLastCalledWith(1, 20)
-    expect(button('pagination.previous').attributes('disabled')).toBeDefined()
-    await button('pagination.next').trigger('click')
+    expect(navButton('pagination.previous').attributes('disabled')).toBeDefined()
+    await navButton('pagination.next').trigger('click')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(2, 20)
-    await button('pagination.previous').trigger('click')
+    await navButton('pagination.previous').trigger('click')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(1, 20)
-    expect(wrapper.findAll('select option').map(o => o.text())).toEqual(['20', '50', '100'])
-    await wrapper.get('select').setValue('50')
+    pagination.vm.$emit('update:pageSize', 50)
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(1, 50)
-    await wrapper.get('select').setValue('100')
+    pagination.vm.$emit('update:pageSize', 100)
     await flushPromises()
-    await button('pagination.next').trigger('click')
+    await navButton('pagination.next').trigger('click')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(2, 100)
-    expect(button('pagination.next').attributes('disabled')).toBeDefined()
+    expect(navButton('pagination.next').attributes('disabled')).toBeDefined()
     getHistory.mockResolvedValue({ items: [], total: 102 })
     await wrapper.get('input#code').setValue('NEW-CODE')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(1, 100)
-    expect(wrapper.text()).toContain('102')
-    expect(button('pagination.previous').attributes('disabled')).toBeDefined()
+    expect(pagination.props('total')).toBe(102)
+    expect(navButton('pagination.previous').attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
 
@@ -155,30 +151,32 @@ describe('RedeemView refresh after redemption', () => {
       global: { stubs: { AppLayout: { template: '<div><slot /></div>' }, Icon: true } },
     })
     await flushPromises()
-    const button = (text: string) => wrapper.findAll('button').find(b => b.text() === text)!
-    await button('pagination.next').trigger('click')
+    const pagination = wrapper.getComponent(Pagination)
+    const navButton = (label: string) => wrapper.get(`button[aria-label="${label}"]`)
+    await navButton('pagination.next').trigger('click')
     await flushPromises()
     let rejectRequest!: (error: Error) => void
     getHistory.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectRequest = reject }))
-    await wrapper.get('select').setValue('50')
+    pagination.vm.$emit('update:pageSize', 50)
+    await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(1, 50)
-    expect(button('pagination.next').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('fieldset.redeem-pagination').attributes('disabled')).toBeDefined()
     rejectRequest(new Error('Network error'))
     await flushPromises()
-    expect(wrapper.get('select').element.value).toBe('20')
+    expect(pagination.props('pageSize')).toBe(20)
     expect(wrapper.text()).toContain('OLD-ROWS')
-    expect(wrapper.text()).toContain('61')
-    expect(button('pagination.previous').attributes('disabled')).toBeUndefined()
-    expect(button('pagination.next').attributes('disabled')).toBeUndefined()
+    expect(pagination.props('total')).toBe(61)
+    expect(navButton('pagination.previous').attributes('disabled')).toBeUndefined()
+    expect(navButton('pagination.next').attributes('disabled')).toBeUndefined()
     expect(showError).toHaveBeenCalledWith('redeem.historyLoadFailed')
-    await button('pagination.next').trigger('click')
+    await navButton('pagination.next').trigger('click')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(3, 20)
-    await wrapper.get('select').setValue('50')
+    pagination.vm.$emit('update:pageSize', 50)
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(1, 50)
-    expect(wrapper.get('select').element.value).toBe('50')
-    expect(button('pagination.previous').attributes('disabled')).toBeDefined()
+    expect(pagination.props('pageSize')).toBe(50)
+    expect(navButton('pagination.previous').attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
 
@@ -195,11 +193,12 @@ describe('RedeemView refresh after redemption', () => {
     getHistory.mockResolvedValue({ items: [{
       id: 2, code: 'NEW-ROWS', type: 'balance', value: 30, used_at: '2026-03-08T00:00:00Z',
     }], total: 61 })
+    const pagination = wrapper.getComponent(Pagination)
+    const navButton = (label: string) => wrapper.get(`button[aria-label="${label}"]`)
     // Force overlapping requests to exercise responses arriving out of order.
-    await wrapper.get('select').setValue('50')
+    pagination.vm.$emit('update:pageSize', 50)
     await flushPromises()
-    const button = (text: string) => wrapper.findAll('button').find(b => b.text() === text)!
-    await button('pagination.next').trigger('click')
+    await navButton('pagination.next').trigger('click')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(2, 50)
     if (outcome === 'success') {
@@ -208,14 +207,14 @@ describe('RedeemView refresh after redemption', () => {
       rejectOld(new Error('Stale network error'))
     }
     await flushPromises()
-    expect(wrapper.get('select').element.value).toBe('50')
+    expect(pagination.props('pageSize')).toBe(50)
     expect(wrapper.text()).toContain('NEW-ROWS')
-    expect(wrapper.text()).toContain('61')
-    expect(button('pagination.previous').attributes('disabled')).toBeUndefined()
-    expect(button('pagination.next').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('select').attributes('disabled')).toBeUndefined()
+    expect(pagination.props('total')).toBe(61)
+    expect(navButton('pagination.previous').attributes('disabled')).toBeUndefined()
+    expect(navButton('pagination.next').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('fieldset.redeem-pagination').attributes('disabled')).toBeUndefined()
     expect(showError).not.toHaveBeenCalled()
-    await button('pagination.previous').trigger('click')
+    await navButton('pagination.previous').trigger('click')
     await flushPromises()
     expect(getHistory).toHaveBeenLastCalledWith(1, 50)
     wrapper.unmount()
@@ -223,9 +222,8 @@ describe('RedeemView refresh after redemption', () => {
 
   it('disables both paging buttons for empty history', async () => {
     const wrapper = await submitCode()
-    for (const button of wrapper.findAll('button').filter(b => b.text().startsWith('pagination.'))) {
-      expect(button.attributes('disabled')).toBeDefined()
-    }
+    expect(wrapper.get('button[aria-label="pagination.previous"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('button[aria-label="pagination.next"]').attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
 

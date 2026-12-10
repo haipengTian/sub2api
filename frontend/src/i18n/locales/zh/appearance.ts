@@ -1,8 +1,5 @@
 export default {
   appearance: {
-    style: '界面风格',
-    switchCredit: 'Credit 风格',
-    switchClassic: '经典风格',
     expandContent: '占满宽度',
     containContent: '居中显示',
     adminSection: '管理控制台',

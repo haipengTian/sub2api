@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount, RouterLinkStub } from '@vue/test-utils'
 
 import HomeView from '../HomeView.vue'
-import { useAppearance } from '@/composables/useAppearance'
 
 enableAutoUnmount(afterEach)
 
@@ -77,7 +76,6 @@ describe('HomeView compact mode', () => {
     authStore.checkAuth.mockClear()
     appStore.fetchPublicSettings.mockClear()
     localStorage.clear()
-    useAppearance().setSkin('classic')
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList)
   })
 
@@ -107,12 +105,12 @@ describe('HomeView compact mode', () => {
     expect(wrapper.get('[data-testid="compact-home"]').text()).toContain('Test site')
   })
 
-  it.each([undefined, false])('selects the default home when compact mode is %s', (enabled) => {
+  it.each([undefined, false])('selects the Credit home when compact mode is %s', (enabled) => {
     const settings = enabled === undefined ? {} : { compact_home_enabled: enabled }
     const wrapper = mountHome(settings)
 
     expect(wrapper.find('[data-testid="compact-home"]').exists()).toBe(false)
-    expect(wrapper.find('.terminal-container').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="credit-home"]').exists()).toBe(true)
   })
 
   it('links unauthenticated visitors to login', () => {
@@ -191,7 +189,6 @@ describe('HomeView compact mode', () => {
     [true, false, '/dashboard'],
     [true, true, '/admin/dashboard'],
   ])('routes the Credit primary action for authenticated=%s, admin=%s', (authenticated, admin, destination) => {
-    useAppearance().setSkin('credit')
     authStore.isAuthenticated = authenticated
     authStore.isAdmin = admin
     const wrapper = mountHome()
@@ -202,7 +199,6 @@ describe('HomeView compact mode', () => {
   })
 
   it('keeps the Credit headline concise and preserves the configured subtitle in the introduction', () => {
-    useAppearance().setSkin('credit')
     const wrapper = mountHome({ site_subtitle: 'Custom gateway introduction' })
     expect(wrapper.get('#credit-home-title').text()).toContain('appearance.homeHeadline')
     expect(wrapper.get('#credit-home-title').text()).not.toContain('Custom gateway introduction')
@@ -212,7 +208,6 @@ describe('HomeView compact mode', () => {
   })
 
   it('keeps custom and compact home settings ahead of the Credit landing', () => {
-    useAppearance().setSkin('credit')
     const custom = mountHome({ home_content: '<section id="configured-home">Configured</section>' })
     expect(custom.find('#configured-home').exists()).toBe(true)
     expect(custom.find('[data-testid="credit-home"]').exists()).toBe(false)
@@ -222,7 +217,6 @@ describe('HomeView compact mode', () => {
   })
 
   it('respects model plaza access and sanitized docs in the Credit landing', () => {
-    useAppearance().setSkin('credit')
     const wrapper = mountHome({ model_plaza_enabled: true, model_plaza_require_auth: true, doc_url: 'https://example.test/docs' })
     expect(wrapper.find('[data-testid="credit-home"]').exists()).toBe(true)
     expect(modelPlazaDestination(wrapper)).toBeUndefined()

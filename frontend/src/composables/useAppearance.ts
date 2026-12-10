@@ -1,6 +1,6 @@
 import { computed, readonly, ref } from 'vue'
 
-export type Skin = 'credit' | 'classic'
+export type Skin = 'credit'
 const skin = ref<Skin>('credit')
 const dark = ref(false)
 const fullWidth = ref(false)
@@ -14,15 +14,14 @@ function save(key: string, value: string) {
   try { localStorage.setItem(key, value) } catch { /* Preferences remain usable without storage. */ }
 }
 
-/** Runs before mount; the skin is independent of the existing light/dark preference. */
+/** Runs before mount; always applies the Credit × CDK skin and restores light/dark & width preferences. */
 export function initAppearance() {
-  const storedSkin = read('sub2api-skin')
-  skin.value = storedSkin === 'classic' ? 'classic' : 'credit'
+  skin.value = 'credit'
   fullWidth.value = read('sub2api-credit-full-width') === 'true'
   document.documentElement.dataset.contentWidth = fullWidth.value ? 'full' : 'contained'
   const theme = read('theme')
   dark.value = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  document.documentElement.dataset.skin = skin.value
+  document.documentElement.dataset.skin = 'credit'
   document.documentElement.classList.toggle('dark', dark.value)
   // Older upstream pages also change the root class directly. Keep all controls in sync.
   observer?.disconnect()
@@ -38,14 +37,6 @@ export function useAppearance() {
     document.documentElement.dataset.contentWidth = fullWidth.value ? 'full' : 'contained'
     save('sub2api-credit-full-width', String(fullWidth.value))
   }
-  function setSkin(value: Skin) {
-    skin.value = value === 'classic' ? 'classic' : 'credit'
-    document.documentElement.dataset.skin = skin.value
-    save('sub2api-skin', skin.value)
-  }
-  function toggleSkin() {
-    setSkin(skin.value === 'credit' ? 'classic' : 'credit')
-  }
   function toggleDark() {
     dark.value = !document.documentElement.classList.contains('dark')
     document.documentElement.classList.toggle('dark', dark.value)
@@ -53,9 +44,11 @@ export function useAppearance() {
   }
   return {
     skin: readonly(skin),
-    isCredit: computed(() => skin.value === 'credit'),
-    isEnhanced: computed(() => skin.value !== 'classic'),
-    isDark: readonly(dark), setSkin, toggleSkin, toggleDark,
-    isFullWidth: readonly(fullWidth), toggleFullWidth,
+    isCredit: computed(() => true),
+    isEnhanced: computed(() => true),
+    isDark: readonly(dark),
+    toggleDark,
+    isFullWidth: readonly(fullWidth),
+    toggleFullWidth,
   }
 }

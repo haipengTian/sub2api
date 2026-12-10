@@ -1,15 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import Pagination from '../Pagination.vue'
-import { useAppearance } from '@/composables/useAppearance'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 enableAutoUnmount(afterEach)
-afterEach(() => useAppearance().setSkin('credit'))
 
 describe('Credit pagination', () => {
   function render(total = 45) {
-    useAppearance().setSkin('credit')
     return mount(Pagination, {
       props: { total, page: 1, pageSize: 20, showPageSizeSelector: false },
     })
@@ -27,14 +24,6 @@ describe('Credit pagination', () => {
     await wrapper.setProps({ page: 3 })
     expect(wrapper.get('.credit-page-status').text()).toBe('3 / 3')
     expect(nav.get('button[aria-label="pagination.next"]').attributes('disabled')).toBeDefined()
-  })
-
-  it('restores numbered pages when switching away from Credit', async () => {
-    const wrapper = render()
-    useAppearance().setSkin('classic')
-    await wrapper.vm.$nextTick()
-    expect(wrapper.find('.credit-page-status').exists()).toBe(false)
-    expect(wrapper.get('[aria-current="page"]').text()).toBe('1')
   })
 
   it('shows one empty page and disables forward navigation for an empty result', () => {

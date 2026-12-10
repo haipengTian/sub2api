@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
 import KeyUsageView from '../KeyUsageView.vue'
-import { useAppearance } from '@/composables/useAppearance'
 
 const { showInfo, showSuccess, showError, fetchPublicSettings } = vi.hoisted(() => ({
   showInfo: vi.fn(),
@@ -307,18 +306,12 @@ describe('KeyUsageView subscription feature flag', () => {
     wrapper.unmount()
   })
 
-  it('uses the shared Credit ring palette and restores original colors on skin change', async () => {
-    const { setSkin } = useAppearance()
-    setSkin('credit')
+  it('uses the shared Credit ring palette', async () => {
     const wrapper = await mountAndQuery()
     try {
       expect(wrapper.find('linearGradient stop').attributes('stop-color')).toBe('#4ea7a1')
-      setSkin('classic')
-      await nextTick()
-      expect(wrapper.find('linearGradient stop').attributes('stop-color')).toBe('#14b8a6')
     } finally {
       wrapper.unmount()
-      setSkin('credit')
     }
   })
 })

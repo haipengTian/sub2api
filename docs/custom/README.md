@@ -15,7 +15,7 @@
 建立融合分支，通过 CI 与发布试构建后发布 custom 版本；冲突时保留当前部署并提示等待。
 以下手动流程仍用于处理冲突、人工检查发布工作流变动和主动发布二开功能。
 
-界面二开见 [Credit 与经典两种风格](appearance.md)：默认采用系统化的 Credit × CDK 风格（已移除现代风格），皮肤与明暗模式独立；Credit 组件与动效见 [移植说明](credit-style.md)。
+界面二开见 [Credit × CDK 统一界面风格](appearance.md)：仅保留系统化的 Credit × CDK 风格（已移除现代风格与经典风格及切换入口），保留明暗模式独立切换；Credit 组件与动效见 [移植说明](credit-style.md)。
 
 Muse 统一入口见 [通过 Sub2API 使用 Muse 图片和视频](muse-images.md)，包含普通画图、参考图生活照、异步视频和模型路由配置。
 

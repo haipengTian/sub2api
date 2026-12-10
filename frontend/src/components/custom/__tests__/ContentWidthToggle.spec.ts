@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContentWidthToggle from '../ContentWidthToggle.vue'
-import { initAppearance, useAppearance } from '@/composables/useAppearance'
+import { initAppearance } from '@/composables/useAppearance'
 import { readFileSync } from 'node:fs'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
@@ -33,12 +33,6 @@ describe('Credit content width control', () => {
     expect(localStorage.getItem('sub2api-credit-full-width')).toBe('true')
     await button.trigger('click')
     expect(document.documentElement.dataset.contentWidth).toBe('contained')
-    useAppearance().setSkin('classic')
-    await wrapper.vm.$nextTick()
-    expect(wrapper.find('button').exists()).toBe(false)
-    useAppearance().setSkin('credit')
-    await wrapper.vm.$nextTick()
-    expect(wrapper.find('button').exists()).toBe(true)
     wrapper.unmount()
   })
 })
