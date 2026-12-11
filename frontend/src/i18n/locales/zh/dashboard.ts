@@ -667,6 +667,7 @@ export default {
   modelPlaza: {
     title: '模型广场',
     description: '按分组浏览可用模型与价格',
+    noticeTitle: '价格与使用说明',
     loading: '加载中...',
     empty: '暂无可展示的分组',
     loadFailed: '加载模型广场失败',
@@ -677,8 +678,41 @@ export default {
       groupLabel: '分组',
       rateLabel: '倍率',
       modelLabel: '模型',
-      searchPlaceholder: '搜索模型名称',
-      all: '全部'
+      searchPlaceholder: '搜索模型或分组名称',
+      all: '全部',
+      reset: '重置筛选'
+    },
+    summary: {
+      groups: '{count} 个分组',
+      models: '{count} 个模型',
+      lowestRate: '最低 {rate}x',
+      savePercent: '省 {percent}%',
+      modelCount: '{count} 个模型'
+    },
+    view: {
+      cards: '卡片',
+      table: '价目表'
+    },
+    actions: {
+      quickConnect: '接入示例',
+      createKey: '创建密钥',
+      copyCode: '复制代码',
+      copied: '已复制',
+      collapseGroup: '收起分组',
+      expandGroup: '展开分组',
+      expandNotice: '展开说明',
+      collapseNotice: '收起说明'
+    },
+    modal: {
+      title: '模型接入与计费详情',
+      group: '所属分组',
+      effectiveRate: '生效倍率',
+      billingDetail: '计费明细',
+      quickStart: '快速接入代码',
+      apiKeyPlaceholder: '替换为你的 API Key',
+      goCreateKey: '前往创建 API 密钥',
+      tiersCount: '{count} 档阶梯',
+      timePricingCount: '{count} 个分时优惠'
     },
     badges: {
       exclusive: '专属分组',

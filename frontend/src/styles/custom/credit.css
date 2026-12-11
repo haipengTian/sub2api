@@ -1351,7 +1351,7 @@ html[data-skin='credit'] .payment-method-selector button { height: 56px; padding
 html[data-skin='credit'] .payment-method-selector [aria-pressed='true'] { border-color: var(--credit-accent); background: var(--credit-selected); }
 html[data-skin='credit'] .payment-method-selector img { width: 22px; height: 22px; }
 html[data-skin='credit'] .payment-method-selector [data-testid='payment-method-label'] { font-size: 13px; line-height: 18px; }
-html[data-skin='credit'] :is(.subscription-plan-card, .subscription-panel, .plaza-group-panel) { min-width: 0; border: 1px solid var(--credit-border); border-radius: 12px; background: var(--credit-surface); box-shadow: var(--credit-shadow); }
+html[data-skin='credit'] :is(.subscription-plan-card, .subscription-panel) { min-width: 0; border: 1px solid var(--credit-border); border-radius: 12px; background: var(--credit-surface); box-shadow: var(--credit-shadow); }
 html[data-skin='credit'] .subscription-plan-card { transition: border-color 180ms, box-shadow 180ms; }
 html[data-skin='credit'] .subscription-plan-card:hover { transform: none; border-color: var(--credit-accent); box-shadow: 0 2px 8px rgba(9, 9, 11, 0.04); }
 html[data-skin='credit'] .subscription-plan-card > .h-1\.5 { height: 3px; opacity: .65; }
@@ -1393,7 +1393,7 @@ html[data-skin='credit'] .credit-public-nav { padding: 0 24px; border-bottom: 1p
 html[data-skin='credit'] .credit-public-nav > :is(nav, div) { min-height: 64px; max-width: 1224px; margin-inline: auto; padding: 10px 0; gap: 16px; }
 html[data-skin='credit'] .credit-public-nav img { border-radius: 8px; }
 html[data-skin='credit'] .credit-public-nav .shadow-md { box-shadow: none; }
-html[data-skin='credit'] .plaza-nav a { border-radius: 8px; background: var(--credit-accent); background-image: none; box-shadow: none; font-weight: 500; }
+html[data-skin='credit'] .plaza-nav .btn-primary { min-height: 34px; padding: 0 14px; border-radius: 8px; }
 html[data-skin='credit'] :is(.credit-public-main, .key-usage-main) { width: 100%; max-width: 1320px; padding: 32px 48px 48px; }
 html[data-skin='credit'] .key-usage-heading { margin-bottom: 24px; text-align: left; }
 html[data-skin='credit'] .key-usage-heading h1 { margin-bottom: 8px; font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
@@ -1413,16 +1413,51 @@ html[data-skin='credit'] .key-usage-table-scroll { min-height: 320px; max-height
 html[data-skin='credit'] .key-usage-table-scroll table { min-width: 800px; }
 html[data-skin='credit'] .key-usage-table-scroll th { position: sticky; top: 0; z-index: 1; white-space: nowrap; background: var(--credit-subtle); }
 
+/* Model Plaza (Credit × CDK) */
 html[data-skin='credit'] .model-plaza-content { min-width: 0; }
-html[data-skin='credit'] .model-plaza-content h1 { font-size: 24px; font-weight: 600; }
-html[data-skin='credit'] .model-plaza-content .plaza-description { border: 1px solid var(--credit-border); border-radius: 12px; background: var(--credit-subtle); box-shadow: none; }
-html[data-skin='credit'] .plaza-filters { padding: 20px; border: 1px solid var(--credit-border); border-radius: 12px; background: var(--credit-surface); }
-html[data-skin='credit'] .plaza-filters > .flex > span { font-weight: 500; letter-spacing: 0; }
-html[data-skin='credit'] .plaza-group-panel > header { padding: 20px; border-color: var(--credit-border); }
-html[data-skin='credit'] .plaza-pricing-table { max-height: 520px; overflow: auto; overscroll-behavior: contain; }
+html[data-skin='credit'] .model-plaza-content h1 { font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
+html[data-skin='credit'] .plaza-description-card { border: 1px dashed var(--credit-border); border-radius: 14px; background: var(--credit-subtle); box-shadow: none; }
+html[data-skin='credit'] .model-plaza-content .plaza-description { border-color: var(--credit-border); background: transparent; box-shadow: none; }
+html[data-skin='credit'] .plaza-filters { padding: 16px 20px; border: 1px dashed var(--credit-border); border-radius: 16px; background: var(--credit-surface); box-shadow: var(--credit-shadow); }
+html[data-skin='credit'] .plaza-search-input { background: var(--credit-subtle); border-color: var(--credit-border); }
+html[data-skin='credit'] .plaza-search-input:focus { background: var(--credit-surface); }
+html[data-skin='credit'] .plaza-view-switcher { background: var(--credit-muted); border-color: var(--credit-border); }
+html[data-skin='credit'] .plaza-view-btn { color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .plaza-view-btn:hover { color: var(--credit-foreground); }
+html[data-skin='credit'] .plaza-view-btn.is-active { background: var(--credit-surface); color: var(--credit-foreground); box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08); }
+html[data-skin='credit'].dark .plaza-view-btn.is-active { background: #27272a; color: #fafafa; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+html[data-skin='credit'] .plaza-filter-chip { border: 1px solid var(--credit-border); background: var(--credit-subtle); color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .plaza-filter-chip:not(:disabled):hover { background: var(--credit-hover); color: var(--credit-foreground); border-color: color-mix(in srgb, var(--credit-foreground) 16%, var(--credit-border)); }
+html[data-skin='credit'] .plaza-filter-chip.is-active { border-color: color-mix(in srgb, var(--credit-accent) 42%, transparent); background: var(--credit-selected); color: var(--credit-accent); font-weight: 600; }
+html[data-skin='credit'] .plaza-chip-neutral { background: var(--credit-muted); color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .plaza-chip-save { background: rgba(16, 185, 129, 0.10); color: #059669; border: 1px solid rgba(16, 185, 129, 0.22); }
+html[data-skin='credit'].dark .plaza-chip-save { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.24); }
+html[data-skin='credit'] .plaza-chip-accent { background: var(--credit-selected); color: var(--credit-accent); border: 1px solid color-mix(in srgb, var(--credit-accent) 24%, transparent); }
+html[data-skin='credit'] .plaza-chip-amber { background: rgba(245, 158, 11, 0.10); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.22); }
+html[data-skin='credit'].dark .plaza-chip-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.24); }
+html[data-skin='credit'] .plaza-group-panel { min-width: 0; border: 1px dashed var(--credit-border); border-radius: 16px; background: var(--credit-surface); box-shadow: var(--credit-shadow); }
+html[data-skin='credit'] .plaza-group-header { padding: 16px 20px; border-color: var(--credit-border); background: var(--credit-subtle); }
+html[data-skin='credit'] .plaza-group-toggle { border-color: var(--credit-border); background: var(--credit-surface); color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .plaza-group-toggle:hover { background: var(--credit-hover); color: var(--credit-foreground); }
+html[data-skin='credit'] .plaza-model-card { border: 1px dashed var(--credit-border); border-radius: 14px; background: var(--credit-subtle); color: var(--credit-foreground); transition: border-color 160ms, box-shadow 160ms; }
+html[data-skin='credit'] .plaza-model-card:hover { border-color: color-mix(in srgb, var(--credit-accent) 55%, var(--credit-border)); box-shadow: 0 6px 18px -10px rgba(99, 91, 255, 0.28); }
+html[data-skin='credit'].dark .plaza-model-card:hover { border-color: color-mix(in srgb, var(--credit-accent) 55%, var(--credit-border)); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55); }
+html[data-skin='credit'] .plaza-card-pricing { border: 1px solid var(--credit-border-soft); border-radius: 10px; background: var(--credit-surface); }
+html[data-skin='credit'] .plaza-card-icon-btn { color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .plaza-card-icon-btn:hover { background: var(--credit-muted); color: var(--credit-foreground); }
+html[data-skin='credit'] .plaza-detail-hero { border: 1px dashed var(--credit-border); background: var(--credit-subtle); }
+html[data-skin='credit'] .plaza-detail-pricing-frame { border: 1px dashed var(--credit-border); border-radius: 12px; background: var(--credit-surface); }
+html[data-skin='credit'] .plaza-drawer-panel { border-left: 1px solid var(--credit-border); background: var(--credit-surface); color: var(--credit-foreground); box-shadow: -16px 0 40px -16px rgba(9, 9, 11, 0.20); }
+html[data-skin='credit'].dark .plaza-drawer-panel { box-shadow: -16px 0 48px -12px rgba(0, 0, 0, 0.65); }
+html[data-skin='credit'] .plaza-drawer-header { background: var(--credit-subtle); border-color: var(--credit-border); }
+html[data-skin='credit'] .plaza-drawer-footer { background: var(--credit-subtle); border-color: var(--credit-border); }
+html[data-skin='credit'] .plaza-drawer-paid-col { background: rgba(99, 91, 255, 0.045); }
+html[data-skin='credit'].dark .plaza-drawer-paid-col { background: rgba(165, 156, 255, 0.06); }
+html[data-skin='credit'] .plaza-pricing-table { max-height: 520px; overflow: auto; overscroll-behavior: contain; --pz-title: var(--credit-accent); --pz-bg: rgba(99, 91, 255, 0.045); --pz-bg-hover: rgba(99, 91, 255, 0.085); }
+html[data-skin='credit'].dark .plaza-pricing-table { --pz-title: var(--credit-accent); --pz-bg: rgba(165, 156, 255, 0.06); --pz-bg-hover: rgba(165, 156, 255, 0.11); }
 html[data-skin='credit'] .plaza-pricing-table th { white-space: nowrap; letter-spacing: 0; font-weight: 500; }
 html[data-skin='credit'] .plaza-pricing-table thead { position: sticky; top: 0; z-index: 2; background: var(--credit-subtle); }
-html[data-skin='credit'] .plaza-pricing-table .pz-bg { background: var(--credit-subtle); }
+html[data-skin='credit'] .plaza-pricing-table thead .pz-bg { background: color-mix(in srgb, var(--credit-accent) 6%, var(--credit-subtle)); }
 
 /* Payment QR & Result Cards */
 html[data-skin='credit'] :is(.payment-qr-page, .payment-result-card, .payment-status-panel) { width: 100%; max-width: 448px; margin-inline: auto; }
@@ -1575,6 +1610,9 @@ html[data-skin='credit'] :is(.modern-action-tile, .modern-admin-action):nth-chil
   html[data-skin='credit'] .usage-filter-panel { padding: 14px; }
   html[data-skin='credit'] :is(.modal-header, .dialog-header) { padding: 16px 18px; }
   html[data-skin='credit'] :is(.modal-footer, .dialog-footer) { padding: 12px 18px; }
+  html[data-skin='credit'] .plaza-filters { padding: 14px; }
+  html[data-skin='credit'] .plaza-group-header { padding: 14px 16px; }
+  html[data-skin='credit'] .plaza-card-grid { padding: 12px; }
 }
 @media (max-width: 359px) {
   html[data-skin='credit'] .auth-appearance .btn { min-width: 44px; justify-content: center; }

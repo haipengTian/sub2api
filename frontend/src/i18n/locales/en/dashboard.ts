@@ -662,6 +662,7 @@ export default {
   modelPlaza: {
     title: 'Model Plaza',
     description: 'Browse available models and pricing by group',
+    noticeTitle: 'Pricing & Usage Notes',
     loading: 'Loading...',
     empty: 'No groups to display',
     loadFailed: 'Failed to load model plaza',
@@ -672,8 +673,41 @@ export default {
       groupLabel: 'Group',
       rateLabel: 'Rate',
       modelLabel: 'Model',
-      searchPlaceholder: 'Search models',
-      all: 'All'
+      searchPlaceholder: 'Search models or groups',
+      all: 'All',
+      reset: 'Reset'
+    },
+    summary: {
+      groups: '{count} groups',
+      models: '{count} models',
+      lowestRate: 'From {rate}x',
+      savePercent: 'Save {percent}%',
+      modelCount: '{count} models'
+    },
+    view: {
+      cards: 'Cards',
+      table: 'Table'
+    },
+    actions: {
+      quickConnect: 'Quick Connect',
+      createKey: 'Create Key',
+      copyCode: 'Copy Code',
+      copied: 'Copied',
+      collapseGroup: 'Collapse group',
+      expandGroup: 'Expand group',
+      expandNotice: 'Show notice',
+      collapseNotice: 'Hide notice'
+    },
+    modal: {
+      title: 'Model Pricing & Quick Connect',
+      group: 'Group',
+      effectiveRate: 'Effective Rate',
+      billingDetail: 'Pricing Breakdown',
+      quickStart: 'Quick Connect Snippet',
+      apiKeyPlaceholder: 'YOUR_API_KEY',
+      goCreateKey: 'Create API Key',
+      tiersCount: '{count} context tiers',
+      timePricingCount: '{count} time-based rates'
     },
     badges: {
       exclusive: 'Exclusive',

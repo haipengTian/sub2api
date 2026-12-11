@@ -76,6 +76,16 @@
                 >
                   <Icon name="copy" size="sm" aria-hidden="true" />
                 </button>
+                <button
+                  v-if="showInspectAction && !period"
+                  type="button"
+                  class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-dark-300 dark:hover:bg-dark-700 dark:hover:text-primary-400"
+                  :title="t('modelPlaza.actions.quickConnect')"
+                  :aria-label="t('modelPlaza.actions.quickConnect')"
+                  @click="$emit('inspect', m)"
+                >
+                  <Icon name="terminal" size="sm" aria-hidden="true" />
+                </button>
               </span>
               <!-- 时段徽章紧跟模型名,其余徽章排在后面,空间不足时先换行的是它们 -->
               <span
@@ -355,27 +365,38 @@ function reasoningEffortMultipliers(model: PlazaModel): [string, number][] {
   })
 }
 
-const props = defineProps<{
-  models: PlazaModel[]
-  /** 分组平台;实付分区底色随平台着色,未知平台回退品牌青。 */
-  platform?: string
-  /** 分组默认倍率。 */
-  rateMultiplier: number
-  /** 用户专属倍率;与默认不同,实付价按此计算并划线展示原倍率。 */
-  userRateMultiplier?: number | null
-  /** 生图独立倍率:true 时图片计费模型的实付倍率取 imageRateMultiplier,不取分组/专属倍率。 */
-  imageRateIndependent?: boolean
-  imageRateMultiplier?: number | null
-  /** 视频独立倍率开启时，覆盖分组/用户专属倍率，与后端视频计费保持一致。 */
-  videoRateIndependent?: boolean
-  videoRateMultiplier?: number | null
-  /**
-   * 高峰窗口描述(含倍率与服务器时区标注),空串/缺省 = 分组未启用高峰。
-   * 表格所有价格均为不含高峰因子的口径,该窗口仅用于分时时段行的 tooltip 披露:
-   * 与高峰重叠的部分实付还会再乘高峰倍率。
-   */
-  peakWindow?: string
-  peakRateMultiplier?: number | null
+const props = withDefaults(
+  defineProps<{
+    models: PlazaModel[]
+    /** 分组平台;实付分区底色随平台着色,未知平台回退品牌青。 */
+    platform?: string
+    /** 分组默认倍率。 */
+    rateMultiplier: number
+    /** 用户专属倍率;与默认不同,实付价按此计算并划线展示原倍率。 */
+    userRateMultiplier?: number | null
+    /** 生图独立倍率:true 时图片计费模型的实付倍率取 imageRateMultiplier,不取分组/专属倍率。 */
+    imageRateIndependent?: boolean
+    imageRateMultiplier?: number | null
+    /** 视频独立倍率开启时，覆盖分组/用户专属倍率，与后端视频计费保持一致。 */
+    videoRateIndependent?: boolean
+    videoRateMultiplier?: number | null
+    /**
+     * 高峰窗口描述(含倍率与服务器时区标注),空串/缺省 = 分组未启用高峰。
+     * 表格所有价格均为不含高峰因子的口径,该窗口仅用于分时时段行的 tooltip 披露:
+     * 与高峰重叠的部分实付还会再乘高峰倍率。
+     */
+    peakWindow?: string
+    peakRateMultiplier?: number | null
+    /** 是否在模型名旁显示「接入示例」快捷按钮(弹窗内部嵌套表格时关闭)。 */
+    showInspectAction?: boolean
+  }>(),
+  {
+    showInspectAction: true
+  }
+)
+
+defineEmits<{
+  inspect: [model: PlazaModel]
 }>()
 
 const { t } = useI18n()

@@ -1,28 +1,43 @@
 <template>
   <div class="model-plaza-content space-y-5">
     <!-- 页头(独立形态下展示标题;后台形态 AppHeader 已有页面标题) -->
-    <div v-if="!embedded">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">{{ t('modelPlaza.title') }}</h1>
-      <p class="mt-1.5 text-sm text-gray-500 dark:text-dark-400">{{ t('modelPlaza.description') }}</p>
+    <div v-if="!embedded" class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+          {{ t('modelPlaza.title') }}
+        </h1>
+        <p class="mt-1.5 text-sm text-gray-500 dark:text-dark-400">
+          {{ t('modelPlaza.description') }}
+        </p>
+      </div>
     </div>
 
-    <!-- 全局价格说明(管理员配置,Markdown) -->
+    <!-- 全局价格说明(管理员配置,Markdown,支持折叠) -->
     <div
       v-if="descriptionHtml"
-      class="plaza-description rounded-2xl border border-gray-100 bg-white px-5 py-4 text-sm shadow-card dark:border-dark-700/50 dark:bg-dark-800/50"
-      v-html="descriptionHtml"
-    ></div>
-
-    <!-- 未登录提示 -->
-    <p
-      v-if="!isAuthenticated"
-      class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-dark-500"
+      class="plaza-description-card rounded-2xl border border-dashed border-gray-200 bg-white dark:border-dark-700 dark:bg-dark-800/50"
     >
-      <Icon name="infoCircle" size="xs" class="h-3.5 w-3.5" />
-      {{ t('modelPlaza.anonymousHint') }}
-    </p>
+      <div class="flex items-center justify-between gap-3 px-5 py-3">
+        <div class="flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-dark-300">
+          <Icon name="infoCircle" size="sm" class="text-primary-500 dark:text-primary-400" aria-hidden="true" />
+          <span>{{ t('modelPlaza.noticeTitle') }}</span>
+        </div>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs text-xs"
+          @click="noticeCollapsed = !noticeCollapsed"
+        >
+          {{ noticeCollapsed ? t('modelPlaza.actions.expandNotice') : t('modelPlaza.actions.collapseNotice') }}
+        </button>
+      </div>
+      <div
+        v-show="!noticeCollapsed"
+        class="plaza-description border-t border-dashed border-gray-200 px-5 py-4 text-sm dark:border-dark-700/80"
+        v-html="descriptionHtml"
+      ></div>
+    </div>
 
-    <!-- 加载/错误/空 -->
+    <!-- 加载/错误/主内容 -->
     <div v-if="loading" class="flex min-h-[240px] items-center justify-center">
       <div class="h-8 w-8 animate-spin rounded-full border-2 border-primary-600/25 border-t-primary-600 dark:border-primary-400/25 dark:border-t-primary-400"></div>
     </div>
@@ -33,7 +48,33 @@
       {{ t('modelPlaza.loadFailed') }}
     </div>
     <template v-else>
-      <!-- 筛选区:平台 → 分组 → 倍率 -->
+      <!-- 顶部概览条:分组/模型计数 + 最低倍率 + 未登录提示 -->
+      <div class="plaza-summary-bar flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="plaza-chip-neutral inline-flex items-center rounded-lg px-2.5 py-1 font-medium tabular-nums">
+            {{ t('modelPlaza.summary.groups', { count: visibleGroupCount }) }}
+          </span>
+          <span class="plaza-chip-neutral inline-flex items-center rounded-lg px-2.5 py-1 font-medium tabular-nums">
+            {{ t('modelPlaza.summary.models', { count: visibleModelCount }) }}
+          </span>
+          <span
+            v-if="lowestVisibleRate !== null"
+            class="plaza-chip-save inline-flex items-center rounded-lg px-2.5 py-1 font-mono font-medium tabular-nums"
+          >
+            {{ t('modelPlaza.summary.lowestRate', { rate: lowestVisibleRate }) }}
+          </span>
+        </div>
+
+        <p
+          v-if="!isAuthenticated"
+          class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-dark-400"
+        >
+          <Icon name="infoCircle" size="xs" class="h-3.5 w-3.5 shrink-0" />
+          <span>{{ t('modelPlaza.anonymousHint') }}</span>
+        </p>
+      </div>
+
+      <!-- 筛选与视图切换栏 -->
       <PlazaFilterBar
         :platforms="platforms"
         :groups="groupOptions"
@@ -42,22 +83,48 @@
         :group-id="selectedGroupId"
         :rate="selectedRate"
         :search="searchQuery"
+        :view-mode="viewMode"
+        :has-active-filters="hasActiveFilters"
         @update:platform="selectedPlatform = $event"
         @update:group-id="selectedGroupId = $event"
         @update:rate="selectedRate = $event"
         @update:search="searchQuery = $event"
+        @update:view-mode="setViewMode($event)"
+        @reset="resetFilters"
       />
 
       <!-- 分组分节的模型清单(默认按生效倍率升序) -->
       <div v-if="filteredGroups.length > 0" class="space-y-5">
-        <PlazaGroupSection v-for="g in filteredGroups" :key="g.id" :group="g" />
+        <PlazaGroupSection
+          v-for="g in filteredGroups"
+          :key="g.id"
+          :group="g"
+          :view-mode="viewMode"
+          :can-create-key="isAuthenticated"
+          @inspect="(model) => openModelDetail(model, g)"
+        />
       </div>
       <div
         v-else
         class="rounded-2xl border border-dashed border-gray-300 px-5 py-12 text-center text-sm text-gray-500 dark:border-dark-600 dark:text-dark-400"
       >
-        {{ searchActive ? t('modelPlaza.noSearchResult') : t('modelPlaza.empty') }}
+        <p>{{ searchActive ? t('modelPlaza.noSearchResult') : t('modelPlaza.empty') }}</p>
+        <button
+          v-if="hasActiveFilters"
+          type="button"
+          class="btn btn-secondary btn-sm mt-3"
+          @click="resetFilters"
+        >
+          {{ t('modelPlaza.filters.reset') }}
+        </button>
       </div>
+
+      <!-- 模型接入示例与计费详情弹窗 -->
+      <PlazaModelDetailModal
+        :model="inspectedTarget?.model ?? null"
+        :group="inspectedTarget?.group ?? null"
+        @close="inspectedTarget = null"
+      />
     </template>
   </div>
 </template>
@@ -70,8 +137,11 @@ import DOMPurify from 'dompurify'
 import Icon from '@/components/icons/Icon.vue'
 import PlazaFilterBar from './PlazaFilterBar.vue'
 import PlazaGroupSection from './PlazaGroupSection.vue'
-import type { ModelPlazaGroup, ModelPlazaResponse } from '@/api/modelPlaza'
+import PlazaModelDetailModal from './PlazaModelDetailModal.vue'
+import type { ModelPlazaGroup, ModelPlazaResponse, PlazaModel } from '@/api/modelPlaza'
 import { useAuthStore } from '@/stores/auth'
+
+const VIEW_STORAGE_KEY = 'sub2api-plaza-view'
 
 const props = defineProps<{
   response: ModelPlazaResponse | null
@@ -89,8 +159,49 @@ const selectedPlatform = ref<string>('all')
 const selectedGroupId = ref<number | 'all'>('all')
 const selectedRate = ref<number | 'all'>('all')
 const searchQuery = ref('')
+const noticeCollapsed = ref(false)
+const inspectedTarget = ref<{ model: PlazaModel; group: ModelPlazaGroup } | null>(null)
+
+function loadInitialViewMode(): 'cards' | 'table' {
+  try {
+    const saved = localStorage.getItem(VIEW_STORAGE_KEY)
+    if (saved === 'table' || saved === 'cards') return saved
+  } catch {
+    // Fallback cleanly when storage is unavailable
+  }
+  return 'cards'
+}
+
+const viewMode = ref<'cards' | 'table'>(loadInitialViewMode())
+
+function setViewMode(mode: 'cards' | 'table') {
+  viewMode.value = mode
+  try {
+    localStorage.setItem(VIEW_STORAGE_KEY, mode)
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
 
 const searchActive = computed(() => searchQuery.value.trim() !== '')
+const hasActiveFilters = computed(
+  () =>
+    selectedPlatform.value !== 'all' ||
+    selectedGroupId.value !== 'all' ||
+    selectedRate.value !== 'all' ||
+    searchActive.value
+)
+
+function resetFilters() {
+  selectedPlatform.value = 'all'
+  selectedGroupId.value = 'all'
+  selectedRate.value = 'all'
+  searchQuery.value = ''
+}
+
+function openModelDetail(model: PlazaModel, group: ModelPlazaGroup) {
+  inspectedTarget.value = { model, group }
+}
 
 const descriptionHtml = computed(() => {
   const md = props.response?.description?.trim()
@@ -139,17 +250,29 @@ const filteredGroups = computed(() => {
   if (selectedRate.value !== 'all') {
     groups = groups.filter((g) => effectiveRate(g) === selectedRate.value)
   }
-  // 模型名搜索:分组内只留命中的模型,整组无命中则隐藏该分组。
+  // 支持按模型名或分组名搜索:命中分组名时展示该组全部模型,否则只保留命中的模型。
   const q = searchQuery.value.trim().toLowerCase()
   if (q) {
     groups = groups
-      .map((g) => ({ ...g, models: g.models.filter((m) => m.name.toLowerCase().includes(q)) }))
+      .map((g) => {
+        if (g.name.toLowerCase().includes(q)) return g
+        return { ...g, models: g.models.filter((m) => m.name.toLowerCase().includes(q)) }
+      })
       .filter((g) => g.models.length > 0)
   }
   // 专属倍率会改变生效值,不能只依赖后端按默认倍率的排序。
   return [...groups].sort(
     (a, b) => effectiveRate(a) - effectiveRate(b) || a.name.localeCompare(b.name)
   )
+})
+
+const visibleGroupCount = computed(() => filteredGroups.value.length)
+const visibleModelCount = computed(() =>
+  filteredGroups.value.reduce((total, g) => total + g.models.length, 0)
+)
+const lowestVisibleRate = computed<number | null>(() => {
+  if (filteredGroups.value.length === 0) return null
+  return Math.min(...filteredGroups.value.map(effectiveRate))
 })
 </script>
 
@@ -186,7 +309,7 @@ const filteredGroups = computed(() => {
 }
 
 .plaza-description :deep(code) {
-  @apply rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs dark:bg-dark-800;
+  @apply whitespace-nowrap rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs dark:bg-dark-800;
 }
 
 .plaza-description :deep(blockquote) {
