@@ -1,12 +1,12 @@
 {
   "upstream_tag": "v0.2.28",
   "upstream_sha": "aa5d53fe81509314f371d53e3b3aa6495ac88b00",
-  "base_sha": "7d12722c371ad425ed8bb55e96864e9a33060c74",
-  "candidate_sha": "7d12722c371ad425ed8bb55e96864e9a33060c74",
-  "tag": "v0.2.28-custom.1",
+  "base_sha": "44131dea0dc575cd74abac1674b558432a137303",
+  "candidate_sha": "44131dea0dc575cd74abac1674b558432a137303",
+  "tag": "v0.2.28-custom.5",
   "status": "published",
   "conflicts": [],
-  "checked_at": "2026-12-10T23:10:55.947556+00:00",
-  "run_id": "48669786695",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/48669786695"
+  "checked_at": "2026-12-11T15:26:40.523501+00:00",
+  "run_id": "48813524021",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/48813524021"
 }
