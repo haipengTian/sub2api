@@ -11,6 +11,17 @@ export default {
     defaultEndpointName: '默认主线路',
     currentSiteName: '当前访问线路',
     customEndpointName: '自定义测试线路',
+    builtin: {
+      primaryName: '主线路（标准）',
+      primaryDesc: '默认 HTTPS 443 接入节点，适用常规网络环境',
+      optimizedName: '优化线路（8443）',
+      optimizedDesc: '8443 优化加速端口，直连延迟更低更稳',
+    },
+    summary: {
+      totalRoutes: '{count} 条线路',
+      reachableRoutes: '{count} 条可用',
+      fastestMs: '最快 {ms} ms',
+    },
     badges: {
       recommended: '推荐最快',
       default: '默认',

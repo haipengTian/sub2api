@@ -1223,19 +1223,59 @@ html[data-skin='credit'] .monitor-card:hover { transform: none; background: colo
 
 html[data-skin='credit'] :is(.profile-page, .redeem-page) { max-width: none; width: 100%; }
 html[data-skin='credit'] .route-speed-page { max-width: none; width: 100%; font-variant-numeric: tabular-nums; }
-html[data-skin='credit'] .route-speed-page h1 { font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
-html[data-skin='credit'] .route-speed-page .card { border-style: dashed; box-shadow: none; border-radius: 14px; background: var(--credit-surface); }
-html[data-skin='credit'] .route-speed-page [data-testid='best-route-banner'] {
-  border-radius: var(--credit-radius-card); border: 1px dashed rgba(16, 185, 129, 0.45);
-  background: color-mix(in srgb, rgba(16, 185, 129, 0.08) 100%, var(--credit-surface));
-  background-image: none; box-shadow: none;
+html[data-skin='credit'] .route-speed-page h1 { font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
+html[data-skin='credit'] .route-speed-hero {
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--credit-success) 38%, var(--credit-border));
+  background: var(--credit-surface);
+  box-shadow: var(--credit-shadow);
 }
-html[data-skin='credit'].dark .route-speed-page [data-testid='best-route-banner'] {
-  border-color: rgba(16, 185, 129, 0.35);
-  background: rgba(16, 185, 129, 0.10);
+html[data-skin='credit'].dark .route-speed-hero {
+  border-color: rgba(16, 185, 129, 0.34);
+  background: var(--credit-surface);
 }
+html[data-skin='credit'] .route-speed-card {
+  border-radius: 16px;
+  border: 1px dashed var(--credit-border);
+  background: var(--credit-surface);
+  box-shadow: var(--credit-shadow);
+  transition: border-color 160ms, box-shadow 160ms;
+}
+html[data-skin='credit'] .route-speed-card:hover {
+  border-color: color-mix(in srgb, var(--credit-accent) 45%, var(--credit-border));
+}
+html[data-skin='credit'] .route-speed-card.is-recommended {
+  border-color: color-mix(in srgb, var(--credit-success) 48%, var(--credit-border));
+}
+html[data-skin='credit'] .route-speed-metric-tile {
+  border: 1px solid var(--credit-border-soft);
+  background: var(--credit-subtle);
+}
+html[data-skin='credit'] .route-speed-url-pill {
+  background: var(--credit-muted);
+  color: var(--credit-foreground);
+  border: 1px solid var(--credit-border-soft);
+}
+html[data-skin='credit'] .route-speed-panel {
+  border-radius: 16px;
+  border: 1px dashed var(--credit-border);
+  background: var(--credit-surface);
+  box-shadow: var(--credit-shadow);
+}
+html[data-skin='credit'] .route-speed-tips {
+  border-radius: 16px;
+  border: 1px dashed var(--credit-border);
+  background: var(--credit-subtle);
+  box-shadow: none;
+}
+html[data-skin='credit'] .route-speed-chip-neutral { background: var(--credit-muted); color: var(--credit-muted-foreground); }
+html[data-skin='credit'] .route-speed-chip-save { background: rgba(16, 185, 129, 0.10); color: #059669; border: 1px solid rgba(16, 185, 129, 0.22); }
+html[data-skin='credit'].dark .route-speed-chip-save { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.24); }
+html[data-skin='credit'] .route-speed-chip-accent { background: var(--credit-selected); color: var(--credit-accent); border: 1px solid color-mix(in srgb, var(--credit-accent) 24%, transparent); }
+html[data-skin='credit'] .route-speed-chip-amber { background: rgba(245, 158, 11, 0.10); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.22); }
+html[data-skin='credit'].dark .route-speed-chip-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.24); }
 html[data-skin='credit'] .route-speed-page [data-testid='all-failed-banner'] {
-  border-radius: var(--credit-radius-lg); border-style: dashed; box-shadow: none;
+  border-radius: 16px; border-style: dashed; box-shadow: none;
 }
 
 html[data-skin='credit'] .profile-page { --profile-section-gap: 20px; }

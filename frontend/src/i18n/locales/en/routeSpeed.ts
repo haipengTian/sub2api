@@ -11,6 +11,17 @@ export default {
     defaultEndpointName: 'Default Route',
     currentSiteName: 'Current Origin',
     customEndpointName: 'Custom Route',
+    builtin: {
+      primaryName: 'Primary Route',
+      primaryDesc: 'Standard HTTPS (443) endpoint for general networks',
+      optimizedName: 'Optimized Route (8443)',
+      optimizedDesc: 'Port 8443 optimized endpoint for lower latency and stability',
+    },
+    summary: {
+      totalRoutes: '{count} routes',
+      reachableRoutes: '{count} reachable',
+      fastestMs: 'Best {ms} ms',
+    },
     badges: {
       recommended: 'Fastest',
       default: 'Default',

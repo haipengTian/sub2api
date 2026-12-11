@@ -117,4 +117,34 @@ describe('RouteSpeedView', () => {
 
     expect(wrapper.text()).toContain('https://edge-jp.thpvip.com:8443')
   })
+
+  it('includes both built-in fixed endpoints even when custom_endpoints is empty', async () => {
+    const previousEndpoints = mockAppStore.cachedPublicSettings.custom_endpoints
+    mockAppStore.cachedPublicSettings.custom_endpoints = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"status":"ok"}', { status: 200 }))
+    )
+
+    try {
+      const wrapper = mount(RouteSpeedView, {
+        global: {
+          stubs: {
+            AppLayout: { template: '<div><slot /></div>' },
+            LocaleSwitcher: true,
+            Icon: true,
+            RouterLink: { template: '<a><slot /></a>' },
+          },
+        },
+      })
+
+      await flushPromises()
+
+      expect(wrapper.text()).toContain('https://proxy.thpvip.com')
+      expect(wrapper.text()).toContain('https://proxy-yh.thpvip.com:8443')
+      wrapper.unmount()
+    } finally {
+      mockAppStore.cachedPublicSettings.custom_endpoints = previousEndpoints
+    }
+  })
 })

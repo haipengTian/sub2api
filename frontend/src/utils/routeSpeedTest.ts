@@ -51,6 +51,7 @@ export interface RouteProbeResult {
 export interface BuildCandidatesOptions {
   apiBaseUrl?: string
   customEndpoints?: CustomEndpoint[]
+  builtinEndpoints?: CustomEndpoint[]
   currentOrigin?: string
   defaultLabel: string
   currentSiteLabel: string
@@ -139,6 +140,15 @@ export function buildRouteCandidates(options: BuildCandidatesOptions): RouteCand
       name: options.defaultLabel,
       isDefault: true,
     })
+  } else if (options.builtinEndpoints?.length) {
+    const first = options.builtinEndpoints[0]
+    if (first?.endpoint?.trim()) {
+      addCandidate(first.endpoint, {
+        name: first.name?.trim() || options.defaultLabel,
+        description: first.description || '',
+        isDefault: true,
+      })
+    }
   } else if (currentNorm) {
     addCandidate(currentNorm.origin, {
       name: options.currentSiteLabel,
@@ -147,6 +157,15 @@ export function buildRouteCandidates(options: BuildCandidatesOptions): RouteCand
   }
 
   for (const ep of options.customEndpoints ?? []) {
+    if (!ep?.endpoint?.trim()) continue
+    addCandidate(ep.endpoint, {
+      name: ep.name?.trim() || ep.endpoint.trim(),
+      description: ep.description || '',
+      isDefault: false,
+    })
+  }
+
+  for (const ep of options.builtinEndpoints ?? []) {
     if (!ep?.endpoint?.trim()) continue
     addCandidate(ep.endpoint, {
       name: ep.name?.trim() || ep.endpoint.trim(),
