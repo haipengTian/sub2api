@@ -1,0 +1,13 @@
+{
+  "upstream_tag": "v0.2.29",
+  "upstream_sha": "b0d97176144fddc6e860a011bb43e10397650165",
+  "base_sha": "44131dea0dc575cd74abac1674b558432a137303",
+  "branch": "codex/sync-v0.2.29-custom.1-48959563319-1",
+  "tag": "v0.2.29-custom.1",
+  "status": "manual_review",
+  "conflicts": [
+    ".github/workflows/backend-ci.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/security-scan.yml"
+  ]
+}
