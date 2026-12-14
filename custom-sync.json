@@ -1,8 +1,8 @@
 {
   "upstream_tag": "v0.2.29",
   "upstream_sha": "b0d97176144fddc6e860a011bb43e10397650165",
-  "base_sha": "44131dea0dc575cd74abac1674b558432a137303",
-  "branch": "codex/sync-v0.2.29-custom.1-48959563319-1",
+  "base_sha": "d58944cb72ef35b4131a31b55207a920922533ae",
+  "branch": "codex/sync-v0.2.29-custom.1-49310388587-1",
   "tag": "v0.2.29-custom.1",
   "status": "manual_review",
   "conflicts": [
@@ -10,8 +10,8 @@
     ".github/workflows/release.yml",
     ".github/workflows/security-scan.yml"
   ],
-  "candidate_sha": "6735c842d81d3d400ea32ef36dc8ed7c50e458fb",
-  "checked_at": "2026-12-12T09:47:23.672231+00:00",
-  "run_id": "48959563319",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/48959563319"
+  "candidate_sha": "ed46bbf5f4f172e6d1692567650fea2bcd48c002",
+  "checked_at": "2026-12-14T14:34:23.960246+00:00",
+  "run_id": "49310388587",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/49310388587"
 }
