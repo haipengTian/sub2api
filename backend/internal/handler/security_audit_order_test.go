@@ -28,7 +28,7 @@ func TestPromptAuditGatePrecedesAccountBillingAndUpstreamSideEffects(t *testing.
 		{file: "openai_gateway_handler.go", function: "Responses", auditToken: "checkSecurityAudit"},
 		{file: "openai_gateway_handler.go", function: "Messages", auditToken: "checkSecurityAudit"},
 		{file: "openai_chat_completions.go", function: "ChatCompletions", auditToken: "checkSecurityAudit"},
-		{file: "openai_images.go", function: "Images", auditToken: "checkSecurityAudit"},
+		{file: "openai_images.go", function: "serveImages", auditToken: "checkSecurityAudit"},
 		{file: "grok_media.go", function: "handleGrokMedia", auditToken: "checkSecurityAudit"},
 		{file: "openai_embeddings.go", function: "Embeddings", auditToken: "checkSecurityAudit"},
 		{file: "openai_alpha_search.go", function: "AlphaSearch", auditToken: "checkSecurityAudit"},
@@ -56,6 +56,18 @@ func TestPromptAuditGatePrecedesAccountBillingAndUpstreamSideEffects(t *testing.
 			}
 			require.True(t, foundSideEffect, "coverage case must contain a downstream side effect")
 		})
+	}
+}
+
+func TestImageRoutesUseAuditedHandler(t *testing.T) {
+	for _, entry := range []struct{ file, function, call string }{
+		{"openai_images.go", "Images", "h.serveImages("},
+		{"openai_chat_completions.go", "ChatCompletions", "h.chatImages("},
+		{"openai_chat_images.go", "chatImages", "h.captureChatImages("},
+		{"openai_chat_images.go", "captureChatImages", "h.serveImages("},
+	} {
+		source := stripGoComments(goFunctionSource(t, entry.file, entry.function))
+		require.Contains(t, source, entry.call, "%s must route through the audited Images handler", entry.function)
 	}
 }
 
