@@ -96,7 +96,13 @@ func (h *OpenAIGatewayHandler) ChatCompletions(c *gin.Context) {
 		return
 	}
 	if service.IsGPTImageGenerationModel(reqModel) {
-		h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "This model is not supported on the Chat Completions endpoint")
+		if platform := effectiveAPIKeyPlatform(c, apiKey); platform != "" && platform != service.PlatformOpenAI && platform != service.PlatformComposite {
+			h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "GPT image models require an OpenAI route")
+			return
+		}
+		if !h.rejectIfCyberSessionBlocked(c, apiKey, body, reqModel, cyberBlockFormatChat) {
+			h.chatImages(c, body, reqModel, reqStream)
+		}
 		return
 	}
 

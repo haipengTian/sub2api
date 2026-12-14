@@ -38,6 +38,7 @@ type ImageStorage interface {
 // 并把响应结果改写为只含短链接的紧凑 JSON，从而避免大 base64 落 Redis。
 type ImageResultUploader struct {
 	storage          ImageStorage
+	publicURLs       bool
 	httpClient       *http.Client
 	prefix           string
 	maxDownloadBytes int64

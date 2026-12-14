@@ -742,6 +742,26 @@ go generate ./cmd/server
 
 ## OpenAI 图片模型
 
+### 在聊天客户端里生图
+
+在支持自定义 OpenAI 地址、Chat Completions 和 Markdown 图片的客户端，填入本站的 `/v1` 地址及 API Key，选择 `gpt-image-2` 等 `gpt-image-*` 模型，直接发送提示词。Key 所属分组需开启「允许当前分组生图」，并能路由到支持该模型的 OpenAI 账号。沿用 Images 的审核、并发和计费规则。
+
+```json
+{
+  "model": "gpt-image-2",
+  "stream": true,
+  "messages": [{"role": "user", "content": "画一只在海边晒太阳的橘猫"}]
+}
+```
+
+`POST /v1/chat/completions` 只使用最后一条 `user` 消息。纯文字走文生图；同一条消息含 `text` 和 `image_url` 时走图片编辑，参考图可用 HTTP(S) 地址或 Base64 图片 Data URL。要修改上一张生成结果，请把它作为参考图随新提示词一起发送。`size`、`quality`、`complexity`、`n` 等图片参数放在请求顶层，多张图在同一条回复中展示。
+
+`stream: true` 使用 Chat SSE，等待时发送保活注释，生成完成后分块发送 Markdown 图片和 `[DONE]`，不提供逐步绘制预览。非流式在 `choices[0].message.content` 返回相同内容。
+
+**推荐使用私有对象存储**：开启「异步生图对象存储」，使用私有桶并留空 `public_base_url`，聊天图片会使用临时签名链接（有效期默认 24 小时，过期前请保存）。未开启存储、配置了公开直链或转存失败时，返回内嵌 Data URL 或上游图片链接。屏蔽 `data:` 图片的客户端需要可访问的 HTTPS 链接。签名过期不会删除对象，保留时间由桶的生命周期规则控制。
+
+### 原生 Images 接口
+
 支持 `gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`，以及 `gpt-image-2.5-flare`、`gpt-image-2.5-sunburst` 和 2.5 的 `2026-09-08` 日期快照，可通过 `/v1/images/generations`、`/v1/images/edits` 调用。保留显式 `complexity`（`low` / `medium` / `high`）；省略时不注入默认值。`quality`、自定义尺寸和图片 usage 明细保持透传。
 
 OAuth / Setup Token 的 1.5、2、2.5 和 2.6 图片请求使用 Codex 原生 Images 端点。旧模型遇到端点 404 / 405 时仍可回退到 Responses；2.6 不回退，避免桥接层忽略图片模型或注入不支持的 `complexity`。其余模型继续通过 Responses 的 `image_generation` 工具调用，默认文本主控为 `gpt-5.6-luna`，可设置 `SUB2API_IMAGES_MAIN_MODEL` 切换。该配置仅影响 Responses 桥接。

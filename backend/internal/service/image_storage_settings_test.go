@@ -252,3 +252,20 @@ func TestImageStorageSettingsFallBackToConfigFile(t *testing.T) {
 	require.Equal(t, "yaml-bucket", fetched.Bucket)
 	require.Empty(t, fetched.SecretAccessKey)
 }
+
+func TestImageStoragePrivateResolverTracksPublicURLSetting(t *testing.T) {
+	svc, repo, _ := newImageStorageFixture(t, config.ImageStorageConfig{})
+	seedBackupS3(t, repo, BackupS3Config{Endpoint: "https://storage.example", Region: "auto", Bucket: "images", AccessKeyID: "ak", SecretAccessKey: "sk"})
+	private := svc.PrivateResolver()
+	_, ok := private()
+	require.False(t, ok)
+	for _, publicURL := range []string{"", "https://images.example", ""} {
+		_, err := svc.Update(context.Background(), ImageStorageSettings{Enabled: true, ReuseBackupS3: true, PublicBaseURL: publicURL})
+		require.NoError(t, err)
+		uploader, ok := private()
+		require.Equal(t, publicURL == "", ok)
+		require.Equal(t, ok, uploader != nil)
+		_, enabled := svc.resolve()
+		require.True(t, enabled, "async tasks still support a public URL")
+	}
+}

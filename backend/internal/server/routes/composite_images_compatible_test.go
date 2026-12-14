@@ -55,6 +55,7 @@ type compatibleImagesUpstream struct {
 	service.HTTPUpstream
 	accountIDs []int64
 	body       []byte
+	response   string
 }
 
 func (u *compatibleImagesUpstream) Do(req *http.Request, _ string, id int64, _ int) (*http.Response, error) {
@@ -64,7 +65,11 @@ func (u *compatibleImagesUpstream) Do(req *http.Request, _ string, id int64, _ i
 	if err != nil {
 		return nil, err
 	}
-	return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}, "X-Request-Id": {"compatible-image-test"}}, Body: io.NopCloser(strings.NewReader(`{"data":[{"b64_json":"aW1hZ2U="}]}`))}, nil
+	response := u.response
+	if response == "" {
+		response = `{"data":[{"b64_json":"aW1hZ2U="}]}`
+	}
+	return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}, "X-Request-Id": {"compatible-image-test"}}, Body: io.NopCloser(strings.NewReader(response))}, nil
 }
 
 type compatibleImagesUsage struct {
@@ -160,6 +165,60 @@ func TestCompositeCompatibleImagesEndToEnd(t *testing.T) {
 			require.Equal(t, 1, usage.logs[0].ImageCount)
 			require.InDelta(t, price, usage.logs[0].ActualCost, 1e-9)
 			require.Equal(t, publicModel, usage.logs[0].RequestedModel)
+		})
+	}
+}
+
+func TestChatImagesRoutesRecordImageUsageOnce(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	for _, tc := range []struct {
+		platform, path, model string
+		stream                bool
+	}{
+		{service.PlatformOpenAI, "/v1/chat/completions", "gpt-image-2", true},
+		{service.PlatformComposite, "/chat/completions", "studio-cat", false},
+	} {
+		t.Run(tc.platform, func(t *testing.T) {
+			groupID, price := int64(101), 0.17
+			group := &service.Group{ID: groupID, Platform: tc.platform, AllowImageGeneration: true, RateMultiplier: 1, ImagePrice1K: &price, ImagePrice2K: &price, ImagePrice4K: &price}
+			repo := compatibleImagesAccounts{accounts: []service.Account{{
+				ID: 1, Platform: service.PlatformOpenAI, Type: service.AccountTypeAPIKey, Status: service.StatusActive, Schedulable: true,
+				Credentials: map[string]any{"api_key": "fixture-key", "base_url": "https://fixture.example/v1"},
+			}}}
+			cfg := &config.Config{RunMode: config.RunModeSimple, Gateway: config.GatewayConfig{MaxBodySize: 1 << 20, TextMaxBodySize: 1 << 20}}
+			upstream := &compatibleImagesUpstream{response: `{"data":[{"url":"https://images.example/cat.png"}]}`}
+			usage := &compatibleImagesUsage{}
+			billing := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+			t.Cleanup(billing.Stop)
+			gateway := service.NewOpenAIGatewayService(repo, usage, nil, nil, nil, nil, nil, cfg, nil, nil, service.NewBillingService(cfg, nil), nil, billing, upstream, &service.DeferredService{}, nil, nil, nil, nil, nil, nil, nil)
+			h := handler.NewOpenAIGatewayHandler(gateway, service.NewConcurrencyService(nil), billing, service.NewAPIKeyService(nil, nil, nil, nil, nil, nil, cfg), nil, nil, nil, nil, cfg)
+			resolver := service.NewCompositeRouteResolver(compositeRouteRepoStub{routes: []service.CompositeModelRoute{{
+				ID: 1, GroupID: groupID, PublicModel: tc.model, MatchType: service.CompositeRouteMatchExact, TargetPlatform: service.PlatformOpenAI,
+				UpstreamModel: "gpt-image-2", Endpoint: service.CompositeRouteEndpointChatCompletions, Enabled: true,
+			}}})
+			router := gin.New()
+			RegisterGatewayRoutes(router, &handler.Handlers{Gateway: &handler.GatewayHandler{}, OpenAIGateway: h, AsyncImage: handler.NewAsyncImageHandler(nil, h)}, func(c *gin.Context) {
+				c.Set(string(servermiddleware.ContextKeyAPIKey), &service.APIKey{ID: 202, GroupID: &groupID, Group: group, User: &service.User{ID: 303}})
+				c.Set(string(servermiddleware.ContextKeyUser), servermiddleware.AuthSubject{UserID: 303})
+				c.Next()
+			}, nil, nil, nil, nil, resolver, cfg)
+			req := httptest.NewRequest(http.MethodPost, tc.path, strings.NewReader(fmt.Sprintf(`{"model":%q,"stream":%t,"messages":[{"role":"user","content":"draw"}]}`, tc.model, tc.stream)))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			require.Equal(t, 200, rec.Code, rec.Body.String())
+			require.Contains(t, rec.Body.String(), "![image](https://images.example/cat.png)")
+			require.Contains(t, rec.Body.String(), `"model":"`+tc.model+`"`)
+			require.Equal(t, []int64{1}, upstream.accountIDs)
+			require.JSONEq(t, `{"model":"gpt-image-2","prompt":"draw"}`, string(upstream.body))
+			require.Len(t, usage.logs, 1)
+			log := usage.logs[0]
+			require.Equal(t, 1, log.ImageCount)
+			require.InDelta(t, price, log.ActualCost, 1e-9)
+			require.Equal(t, tc.model, log.RequestedModel)
+			require.Equal(t, tc.stream, log.Stream)
+			require.Equal(t, handler.EndpointChatCompletions, *log.InboundEndpoint)
+			require.Equal(t, handler.EndpointImagesGenerations, *log.UpstreamEndpoint)
 		})
 	}
 }

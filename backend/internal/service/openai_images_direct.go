@@ -188,8 +188,9 @@ func parseCodexDirectImagesResponse(body []byte) ([]openAIResponsesImageResult, 
 		return nil, upstreamErr
 	}
 	root := gjson.ParseBytes(body)
-	if upstreamErr := openAIImagesUpstreamErrorFromGJSON(root.Get("error"), ""); upstreamErr != nil {
-		return nil, upstreamErr
+	// A successful Images JSON document may explicitly include "error": null.
+	if failure := root.Get("error"); failure.Type != gjson.Null {
+		return nil, openAIImagesUpstreamErrorFromGJSON(failure, "")
 	}
 	var results []openAIResponsesImageResult
 	for _, item := range root.Get("data").Array() {

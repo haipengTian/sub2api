@@ -16,43 +16,25 @@ import (
 	"github.com/tidwall/gjson"
 )
 
-func TestChatCompletionsRejectsGPTImageModelsBeforeScheduling(t *testing.T) {
+func TestGenericChatCompletionsRejectsGPTImageModelsBeforeScheduling(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-
 	for _, model := range []string{"gpt-image-1", "gpt-image-1.5", "gpt-image-2"} {
-		for _, tc := range []struct {
-			name string
-			call func(*gin.Context)
-		}{
-			{
-				name: "gateway",
-				call: (&GatewayHandler{}).ChatCompletions,
-			},
-			{
-				name: "openai_gateway",
-				call: newOpenAIImageChatRejectionHandler(t).ChatCompletions,
-			},
-		} {
-			t.Run(tc.name+"/"+model, func(t *testing.T) {
-				recorder := httptest.NewRecorder()
-				c, _ := gin.CreateTestContext(recorder)
-				body := []byte(`{"model":"` + model + `","messages":[{"role":"user","content":"draw"}]}`)
-				c.Request = httptest.NewRequest(http.MethodPost, "/v1/chat/completions", bytes.NewReader(body))
-				setImageChatTestAuth(c)
-
-				tc.call(c)
-
-				require.Equal(t, http.StatusBadRequest, recorder.Code)
-				require.Equal(t, "invalid_request_error", gjson.Get(recorder.Body.String(), "error.type").String())
-				require.Contains(t, gjson.Get(recorder.Body.String(), "error.message").String(), "Chat Completions")
-				_, selected := c.Get(opsAccountIDKey)
-				require.False(t, selected, "rejection must happen before account selection")
-			})
-		}
+		t.Run(model, func(t *testing.T) {
+			recorder := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(recorder)
+			body := []byte(`{"model":"` + model + `","messages":[{"role":"user","content":"draw"}]}`)
+			c.Request = httptest.NewRequest(http.MethodPost, "/v1/chat/completions", bytes.NewReader(body))
+			setImageChatTestAuth(c)
+			(&GatewayHandler{}).ChatCompletions(c)
+			require.Equal(t, http.StatusBadRequest, recorder.Code)
+			require.Equal(t, "invalid_request_error", gjson.Get(recorder.Body.String(), "error.type").String())
+			_, selected := c.Get(opsAccountIDKey)
+			require.False(t, selected)
+		})
 	}
 }
 
-func TestOpenAIChatCompletionsImageModelRejectionDoesNotAcquireConcurrency(t *testing.T) {
+func TestOpenAIChatCompletionsImagesDisabledDoesNotAcquireConcurrency(t *testing.T) {
 	var acquireCalls atomic.Int64
 	cache := &concurrencyCacheMock{
 		acquireUserSlotFn: func(context.Context, int64, int, string) (bool, error) {
@@ -70,13 +52,9 @@ func TestOpenAIChatCompletionsImageModelRejectionDoesNotAcquireConcurrency(t *te
 
 	h.ChatCompletions(c)
 
-	require.Equal(t, http.StatusBadRequest, recorder.Code)
+	require.Equal(t, http.StatusForbidden, recorder.Code)
+	require.Equal(t, "permission_error", gjson.GetBytes(recorder.Body.Bytes(), "error.type").String())
 	require.Zero(t, acquireCalls.Load(), "rejection must happen before user/account concurrency and scheduling")
-}
-
-func newOpenAIImageChatRejectionHandler(t *testing.T) *OpenAIGatewayHandler {
-	t.Helper()
-	return newOpenAIImageChatRejectionHandlerWithCache(t, &concurrencyCacheMock{})
 }
 
 func newOpenAIImageChatRejectionHandlerWithCache(t *testing.T, cache *concurrencyCacheMock) *OpenAIGatewayHandler {
@@ -90,7 +68,7 @@ func newOpenAIImageChatRejectionHandlerWithCache(t *testing.T, cache *concurrenc
 }
 
 func setImageChatTestAuth(c *gin.Context) {
-	apiKey := &service.APIKey{ID: 4348, UserID: 4348, User: &service.User{ID: 4348}}
+	apiKey := &service.APIKey{ID: 4348, UserID: 4348, Group: &service.Group{Platform: service.PlatformOpenAI}, User: &service.User{ID: 4348}}
 	c.Set(string(middleware.ContextKeyAPIKey), apiKey)
 	c.Set(string(middleware.ContextKeyUser), middleware.AuthSubject{UserID: apiKey.UserID, Concurrency: 1})
 }

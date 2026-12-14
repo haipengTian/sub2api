@@ -87,6 +87,17 @@ func (s *ImageStorageSettingService) Resolver() ImageStorageResolver {
 	}
 }
 
+// PrivateResolver avoids putting chat attachments on a configured public CDN.
+func (s *ImageStorageSettingService) PrivateResolver() ImageStorageResolver {
+	return func() (*ImageResultUploader, bool) {
+		uploader, ok := s.resolve()
+		if !ok || uploader.publicURLs {
+			return nil, false
+		}
+		return uploader, true
+	}
+}
+
 func (s *ImageStorageSettingService) resolve() (*ImageResultUploader, bool) {
 	if s == nil {
 		return nil, false
@@ -121,6 +132,7 @@ func (s *ImageStorageSettingService) resolve() (*ImageResultUploader, bool) {
 		return nil, false
 	}
 	s.uploader = NewImageResultUploader(storage, cfg.Prefix, cfg.MaxDownloadByte, nil)
+	s.uploader.publicURLs = strings.TrimSpace(cfg.PublicBaseURL) != ""
 	s.enabled = true
 	return s.uploader, true
 }

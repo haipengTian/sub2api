@@ -50,6 +50,7 @@ type OpenAIGatewayHandler struct {
 	opsService                 *service.OpsService
 	concurrencyHelper          *ConcurrencyHelper
 	imageLimiter               *imageConcurrencyLimiter
+	chatImageStorage           service.ImageStorageResolver
 	maxAccountSwitches         int
 	cfg                        *config.Config
 }

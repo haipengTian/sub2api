@@ -78,15 +78,8 @@ func newNativeImageRoute(t *testing.T, delay time.Duration, status int) (*httpte
 	t.Cleanup(upstream.Close)
 	target, err := url.Parse(upstream.URL)
 	require.NoError(t, err)
-	cfg := &config.Config{RunMode: config.RunModeSimple}
-	cfg.Gateway.ImageNonstreamKeepaliveInterval = 1
-	repo := openAIImagesFailoverAccountRepo{accounts: []service.Account{{ID: 1, Name: "fixture", Platform: service.PlatformOpenAI, Type: service.AccountTypeAPIKey, Status: service.StatusActive, Schedulable: true, Credentials: map[string]any{"api_key": "fixture-key", "base_url": "https://fixture.example/v1"}}}}
 	transport := &nativeImageRouteUpstream{target: target, client: upstream.Client()}
-	deferred := service.NewDeferredService(repo, nil, time.Minute)
-	gateway := service.NewOpenAIGatewayService(repo, nil, nil, nil, nil, nil, nil, cfg, nil, nil, service.NewBillingService(cfg, nil), nil, nil, transport, deferred, nil, nil, nil, nil, nil, nil, nil)
-	billing := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
-	t.Cleanup(billing.Stop)
-	handler := NewOpenAIGatewayHandler(gateway, service.NewConcurrencyService(nil), billing, service.NewAPIKeyService(nil, nil, nil, nil, nil, nil, cfg), nil, nil, nil, nil, cfg)
+	handler := newImagesFixtureHandler(t, transport)
 	router := gin.New()
 	router.Use(func(c *gin.Context) {
 		groupID := int64(1)
@@ -98,6 +91,27 @@ func newNativeImageRoute(t *testing.T, delay time.Duration, status int) (*httpte
 	server := httptest.NewServer(router)
 	t.Cleanup(server.Close)
 	return server, &calls
+}
+
+func newImagesFixtureHandler(t *testing.T, transport service.HTTPUpstream) *OpenAIGatewayHandler {
+	t.Helper()
+	return newImagesAccountFixture(t, transport, service.AccountTypeAPIKey, map[string]any{"api_key": "fixture-key", "base_url": "https://fixture.example/v1"})
+}
+
+func newImagesAccountFixture(t *testing.T, transport service.HTTPUpstream, accountType string, creds map[string]any) *OpenAIGatewayHandler {
+	t.Helper()
+	cfg := &config.Config{RunMode: config.RunModeSimple}
+	cfg.Gateway.ImageNonstreamKeepaliveInterval = 1
+	repo := openAIImagesFailoverAccountRepo{accounts: []service.Account{{
+		ID: 1, Name: "fixture", Platform: service.PlatformOpenAI, Type: accountType,
+		Status: service.StatusActive, Schedulable: true, Credentials: creds,
+	}}}
+	deferred := service.NewDeferredService(repo, nil, time.Minute)
+	gateway := service.NewOpenAIGatewayService(repo, nil, nil, nil, nil, nil, nil, cfg, nil, nil, service.NewBillingService(cfg, nil), nil, nil, transport, deferred, nil, nil, nil, nil, nil, nil, nil)
+	billing := service.NewBillingCacheService(nil, nil, nil, nil, nil, nil, cfg, nil)
+	t.Cleanup(billing.Stop)
+	handler := NewOpenAIGatewayHandler(gateway, service.NewConcurrencyService(nil), billing, service.NewAPIKeyService(nil, nil, nil, nil, nil, nil, cfg), nil, nil, nil, nil, cfg)
+	return handler
 }
 
 func nativeImageRequest(t *testing.T, endpoint string, native bool) *http.Request {
