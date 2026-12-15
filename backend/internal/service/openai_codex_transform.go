@@ -150,6 +150,8 @@ func trimOpenAIResponsesKnownCallIDPrefix(id string) string {
 
 const codexImageGenerationFunctionToolName = "image_gen.imagegen"
 
+const codexBridgeImageGenerationToolRaw = `{"output_format":"png","type":"image_generation"}`
+
 const (
 	codexImageGenerationBridgeMarker = "<sub2api-codex-image-generation>"
 	codexImageGenerationBridgeText   = codexImageGenerationBridgeMarker + "\nWhen the user asks for raster image generation or editing, use the OpenAI Responses native `image_generation` tool attached to this request. The local Codex client may not expose an `image_gen` namespace, but that does not mean image generation is unavailable. Do not ask the user to switch to CLI fallback solely because `image_gen` is absent.\n</sub2api-codex-image-generation>"
@@ -1127,18 +1129,87 @@ func applyCodexImageGenerationBridgeInstructions(reqBody map[string]any) bool {
 	}
 
 	existing, _ := reqBody["instructions"].(string)
-	if strings.Contains(existing, codexImageGenerationBridgeMarker) {
+	next, changed := buildCodexImageGenerationBridgeInstructions(existing)
+	if !changed {
 		return false
+	}
+	reqBody["instructions"] = next
+	return true
+}
+
+func buildCodexImageGenerationBridgeInstructions(existing string) (string, bool) {
+	if strings.Contains(existing, codexImageGenerationBridgeMarker) {
+		return "", false
 	}
 
 	existing = strings.TrimRight(existing, " \t\r\n")
 	if strings.TrimSpace(existing) == "" {
-		reqBody["instructions"] = codexImageGenerationBridgeText
-		return true
+		return codexImageGenerationBridgeText, true
 	}
 
-	reqBody["instructions"] = existing + "\n\n" + codexImageGenerationBridgeText
-	return true
+	return existing + "\n\n" + codexImageGenerationBridgeText, true
+}
+
+func openAIJSONToolsContainFunctionName(tools gjson.Result, name string) bool {
+	if !tools.IsArray() || strings.TrimSpace(name) == "" {
+		return false
+	}
+	normalizedName := strings.TrimSpace(name)
+	found := false
+	tools.ForEach(func(_, tool gjson.Result) bool {
+		if !tool.IsObject() {
+			return true
+		}
+		if openAIJSONString(tool.Get("type")) != "function" {
+			return true
+		}
+		toolName := openAIJSONString(tool.Get("name"))
+		if toolName == "" {
+			toolName = openAIJSONString(tool.Get("function.name"))
+		}
+		if toolName == normalizedName {
+			found = true
+			return false
+		}
+		return true
+	})
+	return found
+}
+
+func openAIRequestViewHasImageGenerationTool(view openAIRequestView, body []byte) bool {
+	if openAIJSONToolsContainImageGeneration(view.Tools) {
+		return true
+	}
+	if !view.Input.IsArray() || !openAIBodyMayDeclareImageGeneration(body) {
+		return false
+	}
+	if rawInput := view.Input.Raw; rawInput != "" &&
+		!strings.Contains(rawInput, "additional_tools") &&
+		!strings.Contains(rawInput, `\u`) {
+		return false
+	}
+	return openAIJSONInputContainsImageGenTool(view.Input)
+}
+
+func appendOpenAIResponsesImageGenerationToolRaw(tools gjson.Result) json.RawMessage {
+	if !tools.Exists() || !tools.IsArray() {
+		return json.RawMessage("[" + codexBridgeImageGenerationToolRaw + "]")
+	}
+	raw := strings.TrimSpace(tools.Raw)
+	if len(raw) < 2 || raw[0] != '[' || raw[len(raw)-1] != ']' {
+		return json.RawMessage("[" + codexBridgeImageGenerationToolRaw + "]")
+	}
+	inner := strings.TrimSpace(raw[1 : len(raw)-1])
+	if inner == "" {
+		return json.RawMessage("[" + codexBridgeImageGenerationToolRaw + "]")
+	}
+	out := make([]byte, 0, len(inner)+len(codexBridgeImageGenerationToolRaw)+3)
+	out = append(out, '[')
+	out = append(out, inner...)
+	out = append(out, ',')
+	out = append(out, codexBridgeImageGenerationToolRaw...)
+	out = append(out, ']')
+	return json.RawMessage(out)
 }
 
 func applyCodexSparkImageUnsupportedInstructions(reqBody map[string]any) bool {

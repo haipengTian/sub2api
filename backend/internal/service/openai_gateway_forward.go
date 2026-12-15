@@ -473,7 +473,52 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 
 	// /responses/compact 是会话压缩请求：上游不接受 tool_choice（400 unknown_parameter），
 	// 注入 image_generation 工具也没有意义，整块豁免。
-	if imageGenerationAllowed && !isCompactRequest && (codexImageGenerationBridgeEnabled || isOpenAIImageGenerationModel(requestView.Model) || openAIRequestBodyImageGenerationToolNeedsNormalization(body) || isOpenAIImageGenerationModel(upstreamModel)) {
+	canUseRawCodexImageBridge := imageGenerationAllowed &&
+		!isCompactRequest &&
+		codexImageGenerationBridgeEnabled &&
+		reqBody == nil &&
+		!account.UsesOpenAICodexProtocol() &&
+		wsDecision.Transport != OpenAIUpstreamTransportResponsesWebsocketV2 &&
+		!isOpenAIImageGenerationModel(requestView.Model) &&
+		!isOpenAIImageGenerationModel(upstreamModel) &&
+		!openAIRequestBodyImageGenerationToolNeedsNormalization(body)
+	if canUseRawCodexImageBridge {
+		// 热路径使用 raw JSON patch 注入 tools/tool_choice/instructions，避免为了桥接
+		// 将几十 MB 含多图 base64 的 input 整包 Unmarshal 成 map[string]any。
+		hasRootFields := requestView.HasRootFields || requestView.HasPatches()
+		effectiveModel := firstNonEmptyString(upstreamModel, requestView.Model)
+		isSpark := isCodexSparkModel(effectiveModel)
+		hasCodexImageFunc := hasRootFields && openAIJSONToolsContainFunctionName(requestView.Tools, codexImageGenerationFunctionToolName)
+		hasImageTool := openAIRequestViewHasImageGenerationTool(requestView, body)
+		if hasRootFields && !isSpark && !hasCodexImageFunc && !hasImageTool {
+			markPatchSet("tools", appendOpenAIResponsesImageGenerationToolRaw(requestView.Tools))
+			hasImageTool = true
+			logger.LegacyPrintf("service.openai_gateway", "[OpenAI] Injected /responses image_generation tool for Codex client")
+		}
+		if hasRootFields && !isSpark && !hasCodexImageFunc && hasImageTool && !requestView.HasToolChoice {
+			markPatchSet("tool_choice", "auto")
+			logger.LegacyPrintf("service.openai_gateway", "[OpenAI] Set /responses image_generation tool_choice=auto for Codex client")
+		}
+		if hasImageTool {
+			imageIntent = true
+			logger.LegacyPrintf("service.openai_gateway", "[OpenAI] /responses image_generation request inbound_model=%s mapped_model=%s account_type=%s", requestView.Model, upstreamModel, account.Type)
+		}
+		if hasRootFields && !isSpark && !hasCodexImageFunc && hasImageTool {
+			existingInstructions := ""
+			if patched, ok := requestView.PendingStringPatch("instructions"); ok {
+				existingInstructions = patched
+			} else if requestView.HasInstructions && !requestView.InstructionsEmpty {
+				parsed := gjson.Parse(requestView.InstructionsRaw)
+				if parsed.Type == gjson.String {
+					existingInstructions = parsed.String()
+				}
+			}
+			if nextInstructions, changed := buildCodexImageGenerationBridgeInstructions(existingInstructions); changed {
+				markPatchSet("instructions", nextInstructions)
+				logger.LegacyPrintf("service.openai_gateway", "[OpenAI] Added Codex image_generation bridge instructions")
+			}
+		}
+	} else if imageGenerationAllowed && !isCompactRequest && (codexImageGenerationBridgeEnabled || isOpenAIImageGenerationModel(requestView.Model) || openAIRequestBodyImageGenerationToolNeedsNormalization(body) || isOpenAIImageGenerationModel(upstreamModel)) {
 		decoded, decodeErr := ensureReqBody()
 		if decodeErr != nil {
 			return nil, decodeErr

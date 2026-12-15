@@ -1233,6 +1233,9 @@ type openAIRequestView struct {
 	HasSafetyIdentifier     bool
 	HasPromptCacheOptions   bool
 	Input                   gjson.Result
+	Tools                   gjson.Result
+	HasToolChoice           bool
+	HasRootFields           bool
 	patches                 []openAIRequestPatch
 	patchesDisabled         bool
 }
@@ -1270,13 +1273,15 @@ func newOpenAIRequestView(body []byte) openAIRequestView {
 		safetyIdentifierField
 		promptCacheOptionsField
 		inputField
+		toolsField
+		toolChoiceField
 		allRequestViewFields = modelField | streamField | promptCacheKeyField |
 			previousResponseIDField | serviceTierField | reasoningField | reasoningEffortTopField |
 			metadataField | instructionsField | storeField | parallelToolCallsField |
 			textVerbosityField | textFormatTypeField | responseFormatField |
 			maxOutputTokensField | maxTokensField |
 			maxCompletionTokensField | promptCacheRetentionField | safetyIdentifierField |
-			promptCacheOptionsField | inputField
+			promptCacheOptionsField | inputField | toolsField | toolChoiceField
 	)
 
 	view := openAIRequestView{body: body, InstructionsEmpty: true}
@@ -1292,6 +1297,7 @@ func newOpenAIRequestView(body []byte) openAIRequestView {
 		return strings.Clone(strings.TrimSpace(value.String()))
 	}
 	root.ForEach(func(key, value gjson.Result) bool {
+		view.HasRootFields = true
 		switch key.Str {
 		case "model":
 			if seen&modelField == 0 {
@@ -1410,6 +1416,16 @@ func newOpenAIRequestView(body []byte) openAIRequestView {
 				view.Input = value
 				seen |= inputField
 			}
+		case "tools":
+			if seen&toolsField == 0 {
+				view.Tools = value
+				seen |= toolsField
+			}
+		case "tool_choice":
+			if seen&toolChoiceField == 0 {
+				view.HasToolChoice = true
+				seen |= toolChoiceField
+			}
 		}
 		return seen != allRequestViewFields
 	})
@@ -1486,6 +1502,25 @@ func (v openAIRequestView) HasPatches() bool {
 	return !v.patchesDisabled && len(v.patches) > 0
 }
 
+func (v openAIRequestView) PendingStringPatch(path string) (string, bool) {
+	if v.patchesDisabled {
+		return "", false
+	}
+	for i := len(v.patches) - 1; i >= 0; i-- {
+		if v.patches[i].path != path {
+			continue
+		}
+		if v.patches[i].delete {
+			return "", true
+		}
+		if str, ok := v.patches[i].value.(string); ok {
+			return str, true
+		}
+		return "", true
+	}
+	return "", false
+}
+
 func (v openAIRequestView) ApplyPatches(ctx context.Context) ([]byte, error) {
 	if v.patchesDisabled || len(v.patches) == 0 {
 		return nil, errors.New("openai request patches disabled")
@@ -1527,6 +1562,8 @@ func (v openAIRequestView) materializePatches() ([]byte, error) {
 		var err error
 		if patch.delete {
 			err = doc.Delete(patch.path)
+		} else if raw, ok := patch.value.(json.RawMessage); ok {
+			err = doc.SetRawBytes(patch.path, raw)
 		} else {
 			err = doc.Set(patch.path, patch.value)
 		}
@@ -1549,9 +1586,13 @@ func (v openAIRequestView) canBatchPatches() bool {
 	}
 	for _, patch := range v.patches {
 		if !patch.delete {
-			switch patch.value.(type) {
+			switch val := patch.value.(type) {
 			case nil, bool, string, json.Number, int, int8, int16, int32, int64,
 				uint, uint8, uint16, uint32, uint64, float32, float64:
+			case json.RawMessage:
+				if len(val) == 0 || !ojson.ValidBytes(val) {
+					return false
+				}
 			default:
 				// Container/custom values could introduce an unbounded object
 				// for a later child edit, or run a marshaler twice on fallback.
@@ -1641,6 +1682,8 @@ func (v openAIRequestView) applyPatchesSequential() ([]byte, error) {
 		var err error
 		if patch.delete {
 			body, err = sjson.DeleteBytes(body, patch.path)
+		} else if raw, ok := patch.value.(json.RawMessage); ok && len(raw) > 0 && ojson.ValidBytes(raw) {
+			body, err = sjson.SetRawBytes(body, patch.path, raw)
 		} else {
 			body, err = sjson.SetBytes(body, patch.path, patch.value)
 		}
@@ -1672,8 +1715,20 @@ func setOpenAIRequestMapPath(reqBody map[string]any, path string, value any) {
 	}
 	last := strings.TrimSpace(parts[len(parts)-1])
 	if last != "" {
-		current[last] = value
+		current[last] = normalizeOpenAIRequestPatchMapValue(value)
 	}
+}
+
+func normalizeOpenAIRequestPatchMapValue(value any) any {
+	raw, ok := value.(json.RawMessage)
+	if !ok || len(raw) == 0 {
+		return value
+	}
+	var decoded any
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		return value
+	}
+	return decoded
 }
 
 func deleteOpenAIRequestMapPath(reqBody map[string]any, path string) {

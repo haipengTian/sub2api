@@ -662,3 +662,47 @@ func TestOpenAIRequestPatches_ConcurrentImmutableInput(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenAIRequestPatches_RawMessageBatchesAndMovesToDecodedBody(t *testing.T) {
+	body := []byte(`{"model":"old","tools":[{"type":"function","name":"shell"}],"instructions":"Keep it brief.","input":[{"type":"message","content":"` + strings.Repeat("x", 1<<18) + `"}]}`)
+	original := bytes.Clone(body)
+	rawTools := json.RawMessage(`[{"type":"function","name":"shell"},{"output_format":"png","type":"image_generation"}]`)
+
+	view := newOpenAIRequestView(body)
+	view.MarkPatchSet("tools", rawTools)
+	view.MarkPatchSet("tool_choice", "auto")
+	view.MarkPatchSet("instructions", "Keep it brief.\n\n"+codexImageGenerationBridgeText)
+
+	require.True(t, view.canBatchPatches(), "valid json.RawMessage patch should remain eligible for single-pass ojson batching")
+	patchedInstr, ok := view.PendingStringPatch("instructions")
+	require.True(t, ok)
+	require.Contains(t, patchedInstr, codexImageGenerationBridgeMarker)
+
+	want, err := sjson.SetRawBytes(body, "tools", rawTools)
+	require.NoError(t, err)
+	want, err = sjson.SetBytes(want, "tool_choice", "auto")
+	require.NoError(t, err)
+	want, err = sjson.SetBytes(want, "instructions", "Keep it brief.\n\n"+codexImageGenerationBridgeText)
+	require.NoError(t, err)
+
+	budget := httputil.NewBodyMemoryBudget(int64(len(want)))
+	ctx, release := httputil.WithRequestBodyMemoryBudget(context.Background(), budget)
+	t.Cleanup(release)
+
+	got, err := view.ApplyPatches(ctx)
+	require.NoError(t, err)
+	require.Equal(t, want, got)
+	require.Equal(t, original, body)
+
+	// Verify MovePatchesTo decodes json.RawMessage into structured []any when falling back to map mode.
+	fallbackView := newOpenAIRequestView(body)
+	fallbackView.MarkPatchSet("tools", rawTools)
+	fallbackView.MarkPatchSet("tool_choice", "auto")
+	decoded, err := fallbackView.Decode(nil)
+	require.NoError(t, err)
+	fallbackView.MovePatchesTo(decoded)
+	toolsSlice, ok := decoded["tools"].([]any)
+	require.True(t, ok, "MovePatchesTo must unmarshal json.RawMessage into structured JSON values")
+	require.Len(t, toolsSlice, 2)
+	require.Equal(t, "auto", decoded["tool_choice"])
+}

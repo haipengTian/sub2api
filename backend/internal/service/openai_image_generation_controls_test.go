@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 	"github.com/tidwall/gjson"
@@ -521,6 +522,140 @@ func TestOpenAIGatewayServiceForward_CodexBridgeSkipsCompactRequests(t *testing.
 	require.False(t, gjson.GetBytes(upstream.lastBody, `tools.#(type=="image_generation")`).Exists())
 	instructions := gjson.GetBytes(upstream.lastBody, "instructions").String()
 	require.NotContains(t, instructions, "image_generation")
+}
+
+func TestOpenAIGatewayServiceForward_CodexImageBridgeLargeBodyAvoidsFullDecode(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	upstream := &httpUpstreamRecorder{
+		resp: &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       io.NopCloser(strings.NewReader(`{"id":"resp_large_bridge","model":"gpt-6.1-sol","usage":{"input_tokens":10,"output_tokens":5}}`)),
+		},
+	}
+	svc := newOpenAIImageGenerationControlTestService(upstream)
+	svc.cfg.Gateway.CodexImageGenerationBridgeEnabled = true
+
+	// Build a ~4 MiB multi-image request body with an existing tool and instructions.
+	largeImageB64 := strings.Repeat("A", 4<<20)
+	body := []byte(`{"model":"gpt-6.1-sol","stream":false,"instructions":"You are Codex.","tools":[{"type":"function","name":"shell","parameters":{"type":"object"}}],"input":[{"type":"message","role":"user","content":[{"type":"input_image","image_url":"data:image/png;base64,` + largeImageB64 + `"}]}]}`)
+
+	// Tight memory budget: enough for a single raw patched output copy, but far below
+	// the ~4x body budget reserved by getOpenAIRequestBodyMap full-map decode.
+	budget := httputil.NewBodyMemoryBudget(int64(len(body)) + 16*1024)
+	ctx, release := httputil.WithRequestBodyMemoryBudget(context.Background(), budget)
+	t.Cleanup(release)
+
+	c, _ := newOpenAIImageGenerationControlTestContext(true, "codex_cli_rs/0.98.0")
+	c.Request = c.Request.WithContext(ctx)
+	SetOpenAIClientTransport(c, OpenAIClientTransportHTTP)
+	account := newOpenAIImageGenerationControlTestAccount()
+
+	result, err := svc.Forward(ctx, c, account, body)
+
+	require.NoError(t, err, "bridge injection on large APIKey /v1/responses request must not trigger full-map decode")
+	require.NotNil(t, result)
+	require.NotNil(t, upstream.lastReq)
+	require.Equal(t, int64(2), gjson.GetBytes(upstream.lastBody, "tools.#").Int())
+	require.Equal(t, "shell", gjson.GetBytes(upstream.lastBody, "tools.0.name").String())
+	require.Equal(t, "image_generation", gjson.GetBytes(upstream.lastBody, "tools.1.type").String())
+	require.Equal(t, "png", gjson.GetBytes(upstream.lastBody, "tools.1.output_format").String())
+	require.Equal(t, "auto", gjson.GetBytes(upstream.lastBody, "tool_choice").String())
+	instructions := gjson.GetBytes(upstream.lastBody, "instructions").String()
+	require.True(t, strings.HasPrefix(instructions, "You are Codex.\n\n"))
+	require.Contains(t, instructions, codexImageGenerationBridgeMarker)
+	require.Contains(t, string(upstream.lastBody), "data:image/png;base64,"+largeImageB64[:64])
+}
+
+func TestOpenAIGatewayServiceForward_CodexImageBridgeRawPatchCases(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	tests := []struct {
+		name              string
+		body              string
+		wantToolCount     int64
+		wantImageTool     bool
+		wantToolChoice    string
+		wantBridgeMarker  bool
+		wantOriginalInstr string
+	}{
+		{
+			name:             "missing tools injects new array and bridge instructions",
+			body:             `{"model":"gpt-5.4","stream":false,"input":"draw a cat"}`,
+			wantToolCount:    1,
+			wantImageTool:    true,
+			wantToolChoice:   "auto",
+			wantBridgeMarker: true,
+		},
+		{
+			name:              "empty tools array appends image tool and preserves existing instructions",
+			body:              `{"model":"gpt-5.4","stream":false,"tools":[],"instructions":"Custom system prompt.\n","input":"draw a cat"}`,
+			wantToolCount:     1,
+			wantImageTool:     true,
+			wantToolChoice:    "auto",
+			wantBridgeMarker:  true,
+			wantOriginalInstr: "Custom system prompt.",
+		},
+		{
+			name:             "existing marker in instructions is not duplicated",
+			body:             `{"model":"gpt-5.4","stream":false,"instructions":"Base\n\n` + strings.ReplaceAll(codexImageGenerationBridgeText, "\n", `\n`) + `","input":"draw"}`,
+			wantToolCount:    1,
+			wantImageTool:    true,
+			wantToolChoice:   "auto",
+			wantBridgeMarker: true,
+		},
+		{
+			name:             "additional_tools image_gen in input prevents duplicate hosted tool injection",
+			body:             `{"model":"gpt-5.4","stream":false,"tools":[{"type":"function","name":"shell"}],"input":[{"type":"additional_tools","tools":[{"type":"namespace","name":"image_gen"}]}]}`,
+			wantToolCount:    1,
+			wantImageTool:    false,
+			wantToolChoice:   "auto",
+			wantBridgeMarker: true,
+		},
+		{
+			name:             "spark model skips bridge injection",
+			body:             `{"model":"gpt-5.3-codex-spark","stream":false,"input":"hello"}`,
+			wantToolCount:    0,
+			wantImageTool:    false,
+			wantToolChoice:   "",
+			wantBridgeMarker: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			upstream := &httpUpstreamRecorder{
+				resp: &http.Response{
+					StatusCode: http.StatusOK,
+					Header:     http.Header{"Content-Type": []string{"application/json"}},
+					Body:       io.NopCloser(strings.NewReader(`{"id":"resp_bridge_case","model":"gpt-5.4","usage":{"input_tokens":1,"output_tokens":1}}`)),
+				},
+			}
+			svc := newOpenAIImageGenerationControlTestService(upstream)
+			svc.cfg.Gateway.CodexImageGenerationBridgeEnabled = true
+			c, _ := newOpenAIImageGenerationControlTestContext(true, "codex_cli_rs/0.98.0")
+			SetOpenAIClientTransport(c, OpenAIClientTransportHTTP)
+			account := newOpenAIImageGenerationControlTestAccount()
+
+			result, err := svc.Forward(context.Background(), c, account, []byte(tt.body))
+			require.NoError(t, err)
+			require.NotNil(t, result)
+			require.NotNil(t, upstream.lastReq)
+			require.Equal(t, tt.wantToolCount, gjson.GetBytes(upstream.lastBody, "tools.#").Int())
+			require.Equal(t, tt.wantImageTool, gjson.GetBytes(upstream.lastBody, `tools.#(type=="image_generation")`).Exists())
+			require.Equal(t, tt.wantToolChoice, gjson.GetBytes(upstream.lastBody, "tool_choice").String())
+			instructions := gjson.GetBytes(upstream.lastBody, "instructions").String()
+			if tt.wantBridgeMarker {
+				require.Equal(t, 1, strings.Count(instructions, codexImageGenerationBridgeMarker))
+			} else {
+				require.NotContains(t, instructions, codexImageGenerationBridgeMarker)
+			}
+			if tt.wantOriginalInstr != "" {
+				require.Contains(t, instructions, tt.wantOriginalInstr)
+			}
+		})
+	}
 }
 
 func TestOpenAIGatewayService_CodexImageGenerationBridgeOverridePrecedence(t *testing.T) {
