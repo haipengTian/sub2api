@@ -1,17 +1,19 @@
 {
-  "upstream_tag": "v0.2.30",
-  "upstream_sha": "bbdd6de93857a7c3c1a678488f9a963ba4406896",
+  "upstream_tag": "v0.2.31",
+  "upstream_sha": "eb78a3370021d777dba47b3c5774e8165c49eea3",
   "base_sha": "195ba5d6cb6e485c5d64b6cf4ffe729cd63b7ea8",
-  "branch": "codex/sync-v0.2.30-custom.1-50064341266-1",
-  "tag": "v0.2.30-custom.1",
-  "status": "manual_review",
+  "branch": "codex/sync-v0.2.31-custom.1-50838588487-1",
+  "tag": "v0.2.31-custom.1",
+  "status": "conflict",
   "conflicts": [
-    ".github/workflows/backend-ci.yml",
-    ".github/workflows/release.yml",
-    ".github/workflows/security-scan.yml"
+    "backend/internal/server/routes/common.go",
+    "backend/internal/service/model_protocol_catalog_test.go",
+    "backend/internal/service/ratelimit_service_ollama_429_test.go",
+    "backend/internal/service/update_service.go",
+    "frontend/src/components/layout/AppSidebar.vue"
   ],
-  "candidate_sha": "201024a756245c9e0f93a4cc6f686164a08b69a4",
-  "checked_at": "2026-12-17T13:30:46.303918+00:00",
-  "run_id": "50064341266",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/50064341266"
+  "candidate_sha": "17f10eacb35b453d9366ce7136f48ba63cca7b96",
+  "checked_at": "2026-12-21T15:50:38.414411+00:00",
+  "run_id": "50838588487",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/50838588487"
 }
