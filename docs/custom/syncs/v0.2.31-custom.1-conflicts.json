@@ -1,0 +1,15 @@
+{
+  "upstream_tag": "v0.2.31",
+  "upstream_sha": "eb78a3370021d777dba47b3c5774e8165c49eea3",
+  "base_sha": "195ba5d6cb6e485c5d64b6cf4ffe729cd63b7ea8",
+  "branch": "codex/sync-v0.2.31-custom.1-50838588487-1",
+  "tag": "v0.2.31-custom.1",
+  "status": "conflict",
+  "conflicts": [
+    "backend/internal/server/routes/common.go",
+    "backend/internal/service/model_protocol_catalog_test.go",
+    "backend/internal/service/ratelimit_service_ollama_429_test.go",
+    "backend/internal/service/update_service.go",
+    "frontend/src/components/layout/AppSidebar.vue"
+  ]
+}
