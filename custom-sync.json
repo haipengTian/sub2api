@@ -1,19 +1,21 @@
 {
-  "upstream_tag": "v0.2.32",
-  "upstream_sha": "998890b2d8841464191cea06a297b27d39adb2f6",
+  "upstream_tag": "v0.2.33",
+  "upstream_sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
   "base_sha": "195ba5d6cb6e485c5d64b6cf4ffe729cd63b7ea8",
-  "branch": "codex/sync-v0.2.32-custom.1-51081359977-1",
-  "tag": "v0.2.32-custom.1",
+  "branch": "codex/sync-v0.2.33-custom.1-52117127171-1",
+  "tag": "v0.2.33-custom.1",
   "status": "conflict",
   "conflicts": [
+    "backend/internal/handler/openai_gateway_handler.go",
     "backend/internal/server/routes/common.go",
     "backend/internal/service/model_protocol_catalog_test.go",
+    "backend/internal/service/openai_gateway_request_body.go",
     "backend/internal/service/ratelimit_service_ollama_429_test.go",
     "backend/internal/service/update_service.go",
     "frontend/src/components/layout/AppSidebar.vue"
   ],
-  "candidate_sha": "ddd751f7858b217f37ec471868051174cc54592b",
-  "checked_at": "2026-12-22T14:24:07.014197+00:00",
-  "run_id": "51081359977",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/51081359977"
+  "candidate_sha": "8bd509c00eaf595f208386c362ce5f4d2b147181",
+  "checked_at": "2026-12-27T13:41:35.453763+00:00",
+  "run_id": "52117127171",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/52117127171"
 }
