@@ -1,0 +1,17 @@
+{
+  "upstream_tag": "v0.2.33",
+  "upstream_sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+  "base_sha": "e74483d57faf30127068e1c3de773a979cff6004",
+  "branch": "codex/sync-v0.2.33-custom.1-52401893372-1",
+  "tag": "v0.2.33-custom.1",
+  "status": "conflict",
+  "conflicts": [
+    "backend/internal/handler/openai_gateway_handler.go",
+    "backend/internal/server/routes/common.go",
+    "backend/internal/service/model_protocol_catalog_test.go",
+    "backend/internal/service/openai_gateway_request_body.go",
+    "backend/internal/service/ratelimit_service_ollama_429_test.go",
+    "backend/internal/service/update_service.go",
+    "frontend/src/components/layout/AppSidebar.vue"
+  ]
+}
