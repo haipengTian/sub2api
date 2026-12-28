@@ -1,8 +1,8 @@
 {
   "upstream_tag": "v0.2.33",
   "upstream_sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
-  "base_sha": "195ba5d6cb6e485c5d64b6cf4ffe729cd63b7ea8",
-  "branch": "codex/sync-v0.2.33-custom.1-52117127171-1",
+  "base_sha": "e74483d57faf30127068e1c3de773a979cff6004",
+  "branch": "codex/sync-v0.2.33-custom.1-52401893372-1",
   "tag": "v0.2.33-custom.1",
   "status": "conflict",
   "conflicts": [
@@ -14,8 +14,8 @@
     "backend/internal/service/update_service.go",
     "frontend/src/components/layout/AppSidebar.vue"
   ],
-  "candidate_sha": "8bd509c00eaf595f208386c362ce5f4d2b147181",
-  "checked_at": "2026-12-27T13:41:35.453763+00:00",
-  "run_id": "52117127171",
-  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/52117127171"
+  "candidate_sha": "1117daa143609834e7dbf7dd8973e35ce6a1e2da",
+  "checked_at": "2026-12-28T22:45:48.367727+00:00",
+  "run_id": "52401893372",
+  "run_url": "https://github.com/haipengTian/sub2api/actions/runs/52401893372"
 }
