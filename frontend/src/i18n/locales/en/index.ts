@@ -9,6 +9,7 @@ import admin from './admin'
 import misc from './misc'
 import appearance from './appearance'
 import routeSpeed from './routeSpeed'
+import traffic from './traffic'
 
 export default {
   adminAccessKeys,
@@ -22,4 +23,5 @@ export default {
   ...misc,
   ...appearance,
   ...routeSpeed,
+  ...traffic,
 }

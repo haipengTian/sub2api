@@ -2548,7 +2548,11 @@ func (s *OpenAIGatewayService) selectAccountWithSchedulerOnce(
 	}
 
 	var stickyAccountID int64
-	if sessionHash != "" && s.cache != nil {
+	if affinityAccID, affinityHash, ok := resolveUserGroupAffinitySticky(ctx, s.usageLogRepo, 0, groupID, sessionHash, excludedIDs); ok {
+		stickyAccountID = affinityAccID
+		sessionHash = affinityHash
+		preserveStickyBinding = true
+	} else if sessionHash != "" && s.cache != nil {
 		if accountID, err := s.getStickySessionAccountID(ctx, groupID, sessionHash); err == nil && accountID > 0 {
 			stickyAccountID = accountID
 		}

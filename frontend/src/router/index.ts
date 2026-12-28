@@ -474,6 +474,58 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/admin/traffic',
+    redirect: '/admin/traffic/routing'
+  },
+  {
+    path: '/admin/traffic/routing',
+    name: 'AdminTrafficRouting',
+    component: () => import('@/views/admin/traffic/TrafficRoutingView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Routing Flow',
+      titleKey: 'trafficOverview.pages.routingTitle',
+      descriptionKey: 'trafficOverview.pages.routingDesc'
+    }
+  },
+  {
+    path: '/admin/traffic/accounts',
+    name: 'AdminTrafficAccounts',
+    component: () => import('@/views/admin/traffic/TrafficAccountsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Account Ledger',
+      titleKey: 'trafficOverview.pages.accountsTitle',
+      descriptionKey: 'trafficOverview.pages.accountsDesc'
+    }
+  },
+  {
+    path: '/admin/traffic/users',
+    name: 'AdminTrafficUsers',
+    component: () => import('@/views/admin/traffic/TrafficUsersView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'User Spend & Runway',
+      titleKey: 'trafficOverview.pages.usersTitle',
+      descriptionKey: 'trafficOverview.pages.usersDesc'
+    }
+  },
+  {
+    path: '/admin/traffic/diagnose',
+    name: 'AdminTrafficDiagnose',
+    component: () => import('@/views/admin/traffic/TrafficDiagnoseView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Route Diagnostics',
+      titleKey: 'trafficOverview.pages.diagnoseTitle',
+      descriptionKey: 'trafficOverview.pages.diagnoseDesc'
+    }
+  },
+  {
     path: '/admin/users',
     name: 'AdminUsers',
     component: () => import('@/views/admin/UsersView.vue'),

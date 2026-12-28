@@ -296,6 +296,12 @@ func registerDashboardRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
 		dashboard.POST("/users-usage", h.Admin.Dashboard.GetBatchUsersUsage)
 		dashboard.POST("/api-keys-usage", h.Admin.Dashboard.GetBatchAPIKeysUsage)
 		dashboard.GET("/user-breakdown", h.Admin.Dashboard.GetUserBreakdown)
+		dashboard.GET("/traffic-overview", h.Admin.Dashboard.GetTrafficOverview)
+		dashboard.GET("/route-diagnose", h.Admin.Dashboard.DiagnoseRoute)
+		dashboard.PUT("/affinity/policy", h.Admin.Dashboard.SetGroupAffinityPolicy)
+		dashboard.PUT("/affinity/binding", h.Admin.Dashboard.SetUserGroupAccountAffinity)
+		dashboard.DELETE("/affinity/binding", h.Admin.Dashboard.DeleteUserGroupAccountAffinity)
+		dashboard.POST("/affinity/rebalance", h.Admin.Dashboard.RebalanceGroupAffinities)
 		dashboard.POST("/aggregation/backfill", h.Admin.Dashboard.BackfillAggregation)
 	}
 }

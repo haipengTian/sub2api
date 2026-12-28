@@ -1243,7 +1243,10 @@ func (s *OpenAIGatewayService) selectAccountWithLoadAwareness(ctx context.Contex
 	preferLowUpstreamRate := useUpstreamTokenCost && s.isOpenAILowUpstreamRatePriorityEnabled(ctx)
 	needsUpstreamCheck := s.needsUpstreamChannelRestrictionCheck(ctx, groupID)
 	var stickyAccountID int64
-	if sessionHash != "" && s.cache != nil {
+	if affinityAccID, affinityHash, ok := resolveUserGroupAffinitySticky(ctx, s.usageLogRepo, 0, groupID, sessionHash, excludedIDs); ok {
+		stickyAccountID = affinityAccID
+		sessionHash = affinityHash
+	} else if sessionHash != "" && s.cache != nil {
 		if accountID, err := s.getStickySessionAccountID(ctx, groupID, sessionHash); err == nil {
 			stickyAccountID = accountID
 		}

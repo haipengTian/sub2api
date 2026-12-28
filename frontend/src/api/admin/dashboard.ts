@@ -5,6 +5,15 @@
 
 import { apiClient } from '../client'
 import type {
+  TrafficOverviewParams,
+  TrafficOverviewResponse,
+  RouteDiagnoseParams,
+  RouteDiagnoseResponse,
+  GroupAffinityPolicy,
+  UserGroupAffinityBinding,
+  GroupAffinityRebalanceResult
+} from '@/types/traffic'
+import type {
   DashboardStats,
   TrendDataPoint,
   ModelStat,
@@ -332,6 +341,72 @@ export async function getBatchApiKeysUsage(
   return data
 }
 
+export async function getTrafficOverview(
+  params?: TrafficOverviewParams
+): Promise<TrafficOverviewResponse> {
+  const { data } = await apiClient.get<TrafficOverviewResponse>(
+    '/admin/dashboard/traffic-overview',
+    { params }
+  )
+  return data
+}
+
+export async function diagnoseRoute(
+  params?: RouteDiagnoseParams
+): Promise<RouteDiagnoseResponse> {
+  const { data } = await apiClient.get<RouteDiagnoseResponse>(
+    '/admin/dashboard/route-diagnose',
+    { params }
+  )
+  return data
+}
+
+export async function setGroupAffinityPolicy(payload: {
+  group_id: number
+  enabled: boolean
+  max_users_per_account?: number
+}): Promise<GroupAffinityPolicy> {
+  const { data } = await apiClient.put<GroupAffinityPolicy>(
+    '/admin/dashboard/affinity/policy',
+    payload
+  )
+  return data
+}
+
+export async function setUserGroupAccountAffinity(payload: {
+  user_id: number
+  group_id: number
+  account_id: number
+}): Promise<UserGroupAffinityBinding> {
+  const { data } = await apiClient.put<UserGroupAffinityBinding>(
+    '/admin/dashboard/affinity/binding',
+    payload
+  )
+  return data
+}
+
+export async function deleteUserGroupAccountAffinity(params: {
+  user_id: number
+  group_id: number
+}): Promise<{ deleted: boolean }> {
+  const { data } = await apiClient.delete<{ deleted: boolean }>(
+    '/admin/dashboard/affinity/binding',
+    { params }
+  )
+  return data
+}
+
+export async function rebalanceGroupAffinities(payload: {
+  group_id: number
+  preserve_manual?: boolean
+}): Promise<GroupAffinityRebalanceResult> {
+  const { data } = await apiClient.post<GroupAffinityRebalanceResult>(
+    '/admin/dashboard/affinity/rebalance',
+    payload
+  )
+  return data
+}
+
 export const dashboardAPI = {
   getStats,
   getRealtimeMetrics,
@@ -343,7 +418,13 @@ export const dashboardAPI = {
   getUserUsageTrend,
   getUserSpendingRanking,
   getBatchUsersUsage,
-  getBatchApiKeysUsage
+  getBatchApiKeysUsage,
+  getTrafficOverview,
+  diagnoseRoute,
+  setGroupAffinityPolicy,
+  setUserGroupAccountAffinity,
+  deleteUserGroupAccountAffinity,
+  rebalanceGroupAffinities
 }
 
 export default dashboardAPI

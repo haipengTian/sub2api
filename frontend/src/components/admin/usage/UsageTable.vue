@@ -54,7 +54,16 @@
         </template>
 
         <template #cell-account="{ row }">
-          <span class="text-sm text-gray-900 dark:text-white">{{ row.account?.name || '-' }}</span>
+          <button
+            v-if="row.account?.name && row.account_id"
+            type="button"
+            class="text-sm font-medium text-emerald-700 underline decoration-dashed underline-offset-2 transition-colors hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+            :title="t('trafficOverview.usageSummaryBar.clickAccountToFilter')"
+            @click="$emit('accountClick', row.account_id, row.account.name)"
+          >
+            {{ row.account.name }}
+          </button>
+          <span v-else class="text-sm text-gray-900 dark:text-white">{{ row.account?.name || '-' }}</span>
         </template>
 
         <template #cell-model="{ row }">
@@ -131,9 +140,15 @@
         </template>
 
         <template #cell-group="{ row }">
-          <span v-if="row.group" class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+          <button
+            v-if="row.group && row.group_id"
+            type="button"
+            class="inline-flex items-center rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 transition-colors hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-200 dark:hover:bg-indigo-800"
+            :title="t('trafficOverview.usageSummaryBar.clickGroupToFilter')"
+            @click="$emit('groupClick', row.group_id, row.group.name)"
+          >
             {{ row.group.name }}
-          </span>
+          </button>
           <span v-else class="text-sm text-gray-400 dark:text-gray-500">-</span>
         </template>
 
@@ -640,6 +655,8 @@ const props = withDefaults(defineProps<Props>(), {
 })
 const emit = defineEmits<{
   userClick: [userID: number, email?: string]
+  accountClick: [accountID: number, name?: string]
+  groupClick: [groupID: number, name?: string]
   sort: [key: string, order: 'asc' | 'desc']
   ipGeoBatchFailed: []
 }>()

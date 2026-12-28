@@ -431,3 +431,67 @@ func (s *DashboardService) GetBatchAPIKeyUsageStats(ctx context.Context, apiKeyI
 	}
 	return stats, nil
 }
+
+type trafficOverviewFetcher interface {
+	GetTrafficOverview(ctx context.Context, filter usagestats.TrafficOverviewFilter) (*usagestats.TrafficOverviewResponse, error)
+}
+
+type routeDiagnoseFetcher interface {
+	DiagnoseRoute(ctx context.Context, filter usagestats.RouteDiagnoseFilter) (*usagestats.RouteDiagnoseResponse, error)
+}
+
+func (s *DashboardService) GetTrafficOverview(ctx context.Context, filter usagestats.TrafficOverviewFilter) (*usagestats.TrafficOverviewResponse, error) {
+	repo, ok := s.usageRepo.(trafficOverviewFetcher)
+	if !ok {
+		return nil, errors.New("traffic overview is not supported by current repository")
+	}
+	res, err := repo.GetTrafficOverview(ctx, filter)
+	if err != nil {
+		return nil, fmt.Errorf("get traffic overview: %w", err)
+	}
+	return res, nil
+}
+
+func (s *DashboardService) DiagnoseRoute(ctx context.Context, filter usagestats.RouteDiagnoseFilter) (*usagestats.RouteDiagnoseResponse, error) {
+	repo, ok := s.usageRepo.(routeDiagnoseFetcher)
+	if !ok {
+		return nil, errors.New("route diagnose is not supported by current repository")
+	}
+	res, err := repo.DiagnoseRoute(ctx, filter)
+	if err != nil {
+		return nil, fmt.Errorf("diagnose route: %w", err)
+	}
+	return res, nil
+}
+
+func (s *DashboardService) SetGroupAffinityPolicy(ctx context.Context, groupID int64, enabled bool, maxUsersPerAccount int) (*usagestats.GroupAffinityPolicy, error) {
+	mgr, ok := s.usageRepo.(userGroupAffinityManager)
+	if !ok {
+		return nil, errors.New("group affinity is not supported by current repository")
+	}
+	return mgr.SetGroupAffinityPolicy(ctx, groupID, enabled, maxUsersPerAccount)
+}
+
+func (s *DashboardService) SetUserGroupAccountAffinity(ctx context.Context, userID, groupID, accountID int64) (*usagestats.UserGroupAffinityBinding, error) {
+	mgr, ok := s.usageRepo.(userGroupAffinityManager)
+	if !ok {
+		return nil, errors.New("group affinity is not supported by current repository")
+	}
+	return mgr.SetUserGroupAccountAffinity(ctx, userID, groupID, accountID)
+}
+
+func (s *DashboardService) DeleteUserGroupAccountAffinity(ctx context.Context, userID, groupID int64) error {
+	mgr, ok := s.usageRepo.(userGroupAffinityManager)
+	if !ok {
+		return errors.New("group affinity is not supported by current repository")
+	}
+	return mgr.DeleteUserGroupAccountAffinity(ctx, userID, groupID)
+}
+
+func (s *DashboardService) RebalanceGroupAffinities(ctx context.Context, groupID int64, includeManual bool) (*usagestats.GroupAffinityRebalanceResult, error) {
+	mgr, ok := s.usageRepo.(userGroupAffinityManager)
+	if !ok {
+		return nil, errors.New("group affinity is not supported by current repository")
+	}
+	return mgr.RebalanceGroupAffinities(ctx, groupID, includeManual)
+}

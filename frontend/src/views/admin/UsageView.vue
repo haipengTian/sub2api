@@ -123,6 +123,43 @@
         </UsageFilters>
 
         <div v-show="activeTab === 'usage'" class="overflow-hidden rounded-b-2xl">
+          <!-- 当前页维度快捷汇总条 -->
+          <div
+            v-if="usageLogs.length > 0"
+            class="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/70 px-4 py-2.5 text-xs dark:border-dark-700/60 dark:bg-dark-800/40"
+          >
+            <span class="font-medium text-gray-600 dark:text-gray-300">
+              {{ t('trafficOverview.usageSummaryBar.title') }}:
+            </span>
+            <div class="inline-flex rounded-md bg-white p-0.5 shadow-sm ring-1 ring-gray-200 dark:bg-dark-800 dark:ring-dark-600">
+              <button
+                v-for="dim in summaryDimensions"
+                :key="dim.key"
+                type="button"
+                class="rounded px-2 py-0.5 text-[11px] font-medium transition-colors"
+                :class="usageSummaryDim === dim.key
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'"
+                @click="usageSummaryDim = dim.key"
+              >
+                {{ dim.label }}
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                v-for="chip in currentPageSummaryChips"
+                :key="chip.key"
+                type="button"
+                class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-[11px] text-gray-700 transition-colors hover:border-primary-400 hover:text-primary-600 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200 dark:hover:border-primary-500"
+                :title="t('trafficOverview.usageSummaryBar.clickToFilter')"
+                @click="applySummaryChipFilter(chip)"
+              >
+                <span class="max-w-[140px] truncate font-medium">{{ chip.label }}</span>
+                <span class="font-mono text-gray-500 dark:text-gray-400">{{ chip.requests }}次</span>
+                <span class="font-mono text-emerald-600 dark:text-emerald-400">${{ chip.actualCost.toFixed(3) }}</span>
+              </button>
+            </div>
+          </div>
           <UsageTable
             flat
             :data="usageLogs"
@@ -133,6 +170,8 @@
             :default-sort-order="'desc'"
             @sort="handleSort"
             @userClick="handleUserClick"
+            @accountClick="handleAccountClick"
+            @groupClick="handleGroupClick"
             @ipGeoBatchFailed="handleIpGeoBatchFailed"
           />
           <Pagination v-if="pagination.total > 0" :page="pagination.page" :total="pagination.total" :page-size="pagination.page_size" @update:page="handlePageChange" @update:pageSize="handlePageSizeChange" />
@@ -274,6 +313,95 @@ const handleRankingSelectUser = (userId: number, email: string) => {
   applyFilters()
 }
 
+const handleAccountClick = (accountId: number) => {
+  filters.value = { ...filters.value, account_id: accountId }
+  activeTab.value = 'usage'
+  applyFilters()
+}
+
+const handleGroupClick = (groupId: number) => {
+  filters.value = { ...filters.value, group_id: groupId }
+  activeTab.value = 'usage'
+  applyFilters()
+}
+
+type UsageSummaryDimension = 'user' | 'account' | 'group' | 'model'
+const usageSummaryDim = ref<UsageSummaryDimension>('account')
+const summaryDimensions = computed(() => [
+  { key: 'account' as const, label: t('trafficOverview.usageSummaryBar.byAccount') },
+  { key: 'user' as const, label: t('trafficOverview.usageSummaryBar.byUser') },
+  { key: 'group' as const, label: t('trafficOverview.usageSummaryBar.byGroup') },
+  { key: 'model' as const, label: t('trafficOverview.usageSummaryBar.byModel') },
+])
+
+interface SummaryChip {
+  key: string
+  dim: UsageSummaryDimension
+  id?: number
+  model?: string
+  label: string
+  requests: number
+  actualCost: number
+}
+
+const currentPageSummaryChips = computed<SummaryChip[]>(() => {
+  const map = new Map<string, SummaryChip>()
+  for (const row of usageLogs.value) {
+    let key = ''
+    let label = ''
+    let id: number | undefined
+    let model: string | undefined
+    if (usageSummaryDim.value === 'user') {
+      id = row.user_id
+      key = `u:${row.user_id}`
+      label = row.user?.username || row.user?.email || `#${row.user_id}`
+    } else if (usageSummaryDim.value === 'account') {
+      id = row.account_id ?? undefined
+      key = `a:${row.account_id ?? 0}`
+      label = row.account?.name || `#${row.account_id ?? 0}`
+    } else if (usageSummaryDim.value === 'group') {
+      id = row.group_id ?? undefined
+      key = `g:${row.group_id ?? 0}`
+      label = row.group?.name || '未分组'
+    } else {
+      model = row.model
+      key = `m:${row.model}`
+      label = row.model || '-'
+    }
+    const existing = map.get(key)
+    if (existing) {
+      existing.requests += 1
+      existing.actualCost += row.actual_cost || 0
+    } else {
+      map.set(key, {
+        key,
+        dim: usageSummaryDim.value,
+        id,
+        model,
+        label,
+        requests: 1,
+        actualCost: row.actual_cost || 0,
+      })
+    }
+  }
+  return Array.from(map.values())
+    .sort((a, b) => b.actualCost - a.actualCost || b.requests - a.requests)
+    .slice(0, 6)
+})
+
+const applySummaryChipFilter = (chip: SummaryChip) => {
+  if (chip.dim === 'user' && chip.id) {
+    handleRankingSelectUser(chip.id, chip.label)
+  } else if (chip.dim === 'account' && chip.id) {
+    handleAccountClick(chip.id)
+  } else if (chip.dim === 'group' && chip.id) {
+    handleGroupClick(chip.id)
+  } else if (chip.dim === 'model' && chip.model) {
+    filters.value = { ...filters.value, model: chip.model }
+    applyFilters()
+  }
+}
+
 const granularityOptions = computed(() => [{ value: 'day', label: t('admin.dashboard.day') }, { value: 'hour', label: t('admin.dashboard.hour') }])
 // Use local timezone to avoid UTC timezone issues
 const formatLD = (d: Date) => {
@@ -321,6 +449,9 @@ const applyRouteQueryFilters = () => {
   const queryStartDate = getSingleQueryValue(route.query.start_date)
   const queryEndDate = getSingleQueryValue(route.query.end_date)
   const queryUserId = getNumericQueryValue(route.query.user_id)
+  const queryAccountId = getNumericQueryValue(route.query.account_id)
+  const queryGroupId = getNumericQueryValue(route.query.group_id)
+  const queryModel = getSingleQueryValue(route.query.model)
 
   if (queryStartDate) {
     startDate.value = queryStartDate
@@ -332,6 +463,9 @@ const applyRouteQueryFilters = () => {
   filters.value = {
     ...filters.value,
     user_id: queryUserId,
+    account_id: queryAccountId,
+    group_id: queryGroupId,
+    model: queryModel,
     start_date: startDate.value,
     end_date: endDate.value
   }
