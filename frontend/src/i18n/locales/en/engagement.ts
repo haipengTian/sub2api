@@ -1,4 +1,17 @@
 export default {
+  wallet: {
+    title: 'Wallet',
+    description: 'Manage balance top-ups, redeem codes, orders, and referral rebates in one place',
+    availableBalance: 'Available Balance',
+    affiliateBalance: 'Rebate Balance',
+    affiliateHint: 'View or transfer in Referral Rebate',
+    tabs: {
+      recharge: 'Recharge',
+      redeem: 'Redeem Code',
+      orders: 'Orders',
+      affiliate: 'Referral',
+    },
+  },
   engagement: {
     checkin: {
       title: 'Daily Blind-Box Check-In',

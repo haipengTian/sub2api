@@ -1,4 +1,17 @@
 export default {
+  wallet: {
+    title: '钱包',
+    description: '统一管理余额充值、兑换码、我的订单与邀请返利',
+    availableBalance: '可用余额',
+    affiliateBalance: '返利余额',
+    affiliateHint: '在「邀请返利」中查看或转入余额',
+    tabs: {
+      recharge: '充值',
+      redeem: '兑换码',
+      orders: '订单',
+      affiliate: '邀请返利',
+    },
+  },
   engagement: {
     checkin: {
       title: '每日盲盒签到',

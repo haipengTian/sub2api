@@ -1,8 +1,8 @@
 <template>
-  <AppLayout>
+  <component :is="embedded ? 'div' : AppLayout">
     <div class="redeem-page mx-auto max-w-2xl space-y-6">
       <!-- Current Balance Card -->
-      <div class="redeem-balance-panel card overflow-hidden">
+      <div v-if="!embedded" class="redeem-balance-panel card overflow-hidden">
         <div class="redeem-balance-strip bg-gradient-to-br from-primary-500 to-primary-600 px-6 py-8 text-center">
           <div
             class="redeem-balance-icon mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm"
@@ -375,10 +375,11 @@
         </div>
       </div>
     </div>
-  </AppLayout>
+  </component>
 </template>
 
 <script setup lang="ts">
+const { embedded = false } = defineProps<{ embedded?: boolean }>()
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'

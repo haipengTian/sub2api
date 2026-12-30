@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <component :is="embedded ? 'div' : AppLayout">
     <div class="purchase-page mx-auto max-w-4xl space-y-6" :class="{
       'purchase-recharge': !loading && paymentPhase === 'select' && activeTab === 'recharge',
       'purchase-confirm': !loading && paymentPhase === 'select' && activeTab === 'subscription' && selectedPlan,
@@ -278,10 +278,11 @@
         </div>
       </Transition>
     </Teleport>
-  </AppLayout>
+  </component>
 </template>
 
 <script setup lang="ts">
+const { embedded = false } = defineProps<{ embedded?: boolean }>()
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'

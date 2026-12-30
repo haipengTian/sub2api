@@ -44,8 +44,6 @@
             :system-default-threshold="systemDefaultThreshold"
             :user-email="user.email"
           />
-
-          <ProfileWebhookNotifyCard v-if="user" />
         </div>
 
         <div class="profile-security-column space-y-6">
@@ -63,7 +61,6 @@ import { useI18n } from 'vue-i18n'
 import { Icon } from '@/components/icons'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ProfileBalanceNotifyCard from '@/components/user/profile/ProfileBalanceNotifyCard.vue'
-import ProfileWebhookNotifyCard from '@/components/user/profile/ProfileWebhookNotifyCard.vue'
 import ProfileInfoCard from '@/components/user/profile/ProfileInfoCard.vue'
 import ProfilePasswordForm from '@/components/user/profile/ProfilePasswordForm.vue'
 import ProfileTotpCard from '@/components/user/profile/ProfileTotpCard.vue'

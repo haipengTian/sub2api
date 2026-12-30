@@ -17,8 +17,6 @@
 
 界面二开见 [Credit × CDK 统一界面风格](appearance.md)：仅保留系统化的 Credit × CDK 风格（已移除现代风格与经典风格及切换入口），保留明暗模式独立切换；Credit 组件与动效见 [移植说明](credit-style.md)。
 
-Muse 统一入口见 [通过 Sub2API 使用 Muse 图片和视频](muse-images.md)，包含普通画图、参考图生活照、异步视频和模型路由配置。
-
 ## 每次同步
 
 先提交本次维护工具并合入个人 `main`。随后在干净工作区中选择**已经核实存在**的官方稳定 tag，或完整提交 SHA：

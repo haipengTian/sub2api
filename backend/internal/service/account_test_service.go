@@ -868,12 +868,6 @@ func (s *AccountTestService) testOpenAIAccountConnection(c *gin.Context, account
 	// /responses wire and does NOT apply the legacy compact-only mapping
 	// (post-#5641 semantics: compact_model_mapping is /responses/compact-only).
 	testModelID = account.GetMappedModel(testModelID)
-	if strings.EqualFold(strings.TrimSpace(testModelID), "muse-video") {
-		if account.Platform != PlatformOpenAI || account.Type != AccountTypeAPIKey || mode == AccountTestModeCompact {
-			return s.sendErrorAndEnd(c, "Muse video testing requires an OpenAI API Key account in default mode")
-		}
-		return s.testMuseVideoGeneration(c, account, firstAccountTestOptions(opts), prompt)
-	}
 	if mode == AccountTestModeCompact {
 		return s.testOpenAICompactConnection(c, account, testModelID)
 	}

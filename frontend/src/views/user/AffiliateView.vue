@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <component :is="embedded ? 'div' : AppLayout">
     <div class="space-y-6">
       <div v-if="loading" class="flex justify-center py-12">
         <div
@@ -136,10 +136,12 @@
         </div>
       </template>
     </div>
-  </AppLayout>
+  </component>
 </template>
 
 <script setup lang="ts">
+const { embedded = false } = defineProps<{ embedded?: boolean }>()
+const emit = defineEmits<{ (e: 'transferred'): void }>()
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -214,6 +216,7 @@ async function transferQuota(): Promise<void> {
       loadAffiliateDetail(true),
       authStore.refreshUser().catch(() => undefined),
     ])
+    emit('transferred')
   } catch (error) {
     appStore.showError(extractApiErrorMessage(error, t('affiliate.transferFailed')))
   } finally {
