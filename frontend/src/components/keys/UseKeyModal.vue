@@ -467,6 +467,11 @@ const clientTabs = computed((): TabConfig[] => {
   if (props.claudeCodeOnly) {
     return [{ id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon }]
   }
+  const appsTab: TabConfig = {
+    id: 'apps',
+    label: t('engagement.quickSetupApps.tabLabel'),
+    icon: SparkleIcon,
+  }
   switch (props.platform) {
     case 'openai': {
       const tabs: TabConfig[] = [
@@ -477,31 +482,36 @@ const clientTabs = computed((): TabConfig[] => {
         tabs.push({ id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon })
       }
       tabs.push({ id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon })
+      tabs.push(appsTab)
       return tabs
     }
     case 'gemini':
       return [
         { id: 'gemini', label: t('keys.useKeyModal.cliTabs.geminiCli'), icon: SparkleIcon },
         { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
-        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
+        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon },
+        appsTab
       ]
     case 'antigravity':
       return [
         { id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon },
         { id: 'gemini', label: t('keys.useKeyModal.cliTabs.geminiCli'), icon: SparkleIcon },
         { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
-        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
+        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon },
+        appsTab
       ]
     case 'grok':
       return [
         { id: 'grok', label: t('keys.useKeyModal.cliTabs.grokCli'), icon: TerminalIcon },
         { id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon },
         { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
-        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
+        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon },
+        appsTab
       ]
     case 'typesafe':
       return [
-        { id: 'systemone', label: t('keys.useKeyModal.cliTabs.systemOne'), icon: TerminalIcon }
+        { id: 'systemone', label: t('keys.useKeyModal.cliTabs.systemOne'), icon: TerminalIcon },
+        appsTab
       ]
     case 'deepseek':
     case 'minimax':
@@ -509,13 +519,15 @@ const clientTabs = computed((): TabConfig[] => {
       return [
         { id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon },
         { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
-        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
+        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon },
+        appsTab
       ]
     default:
       return [
         { id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon },
         { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
-        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
+        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon },
+        appsTab
       ]
   }
 })
@@ -533,7 +545,7 @@ const openaiTabs: TabConfig[] = [
   { id: 'windows', label: 'Windows', icon: WindowsIcon }
 ]
 
-const showShellTabs = computed(() => activeClientTab.value !== 'opencode')
+const showShellTabs = computed(() => activeClientTab.value !== 'opencode' && activeClientTab.value !== 'apps')
 
 const showCodexAuthMode = computed(() =>
   props.platform === 'openai' &&
@@ -549,6 +561,9 @@ const currentTabs = computed(() => {
 })
 
 const platformDescription = computed(() => {
+  if (activeClientTab.value === 'apps') {
+    return t('engagement.quickSetupApps.description')
+  }
   if (activeClientTab.value === 'codex' &&
     props.platform !== 'openai' &&
     props.platform !== 'grok' &&
@@ -653,7 +668,7 @@ const platformNote = computed(() => {
   }
 })
 
-const showPlatformNote = computed(() => activeClientTab.value !== 'opencode')
+const showPlatformNote = computed(() => activeClientTab.value !== 'opencode' && activeClientTab.value !== 'apps')
 
 function resetCodexModelManifest() {
   codexModelManifestController?.abort()
@@ -754,6 +769,46 @@ const currentFiles = computed((): FileConfig[] => {
     const trimmed = baseRoot.replace(/\/+$/, '')
     return trimmed.endsWith('/v1beta') ? trimmed : `${trimmed}/v1beta`
   })()
+
+  if (activeClientTab.value === 'apps') {
+    const defaultModel = props.platform === 'anthropic'
+      ? 'claude-sonnet-4-5'
+      : props.platform === 'gemini'
+        ? 'gemini-2.5-pro'
+        : 'gpt-6.2-sol'
+    return [
+      {
+        path: t('engagement.quickSetupApps.cherryPath'),
+        hint: t('engagement.quickSetupApps.cherryHint'),
+        content: `API Base URL: ${apiBase}\nAPI Key:      ${apiKey}\n推荐模型:      ${defaultModel}`,
+      },
+      {
+        path: t('engagement.quickSetupApps.cursorPath'),
+        hint: t('engagement.quickSetupApps.cursorHint'),
+        content: `Override OpenAI Base URL: ${apiBase}\nOpenAI API Key:           ${apiKey}\nModel Name:               ${defaultModel}`,
+      },
+      {
+        path: t('engagement.quickSetupApps.openclawPath'),
+        hint: t('engagement.quickSetupApps.openclawHint'),
+        content: JSON.stringify(
+          {
+            models: {
+              providers: {
+                'sub2api-pro': {
+                  baseUrl: apiBase,
+                  apiKey,
+                  api: 'openai-responses',
+                  models: [{ id: defaultModel, name: defaultModel }],
+                },
+              },
+            },
+          },
+          null,
+          2,
+        ),
+      },
+    ]
+  }
 
   if (activeClientTab.value === 'opencode') {
     switch (props.platform) {

@@ -194,6 +194,98 @@ export async function getMyPlatformQuotas(): Promise<PlatformQuotasResponse> {
   return data
 }
 
+export interface DailyCheckinPolicy {
+  enabled: boolean
+  min_reward: number
+  max_reward: number
+  streak7_bonus: number
+}
+
+export interface DailyCheckinRecord {
+  date: string
+  reward_amount: number
+  bonus_amount: number
+  total_amount: number
+  streak_days: number
+  created_at: string
+}
+
+export interface DailyCheckinStatus {
+  policy: DailyCheckinPolicy
+  checked_in_today: boolean
+  today_date: string
+  current_streak: number
+  next_bonus_in_days: number
+  total_checkins: number
+  total_earned: number
+  today_record?: DailyCheckinRecord
+  recent_records: DailyCheckinRecord[]
+}
+
+export interface DailyCheckinClaimResult {
+  record: DailyCheckinRecord
+  new_balance: number
+  status: DailyCheckinStatus
+}
+
+export type BalanceWebhookType =
+  | 'serverchan'
+  | 'pushplus'
+  | 'feishu'
+  | 'dingtalk'
+  | 'wecom'
+  | 'telegram'
+  | 'generic'
+
+export interface UserBalanceWebhookConfig {
+  enabled: boolean
+  webhook_type: BalanceWebhookType
+  webhook_url: string
+  threshold: number
+  last_notified_at?: string
+}
+
+export async function getDailyCheckinStatus(): Promise<DailyCheckinStatus> {
+  const { data } = await apiClient.get<DailyCheckinStatus>('/user/checkin')
+  return data
+}
+
+export async function claimDailyCheckin(): Promise<DailyCheckinClaimResult> {
+  const { data } = await apiClient.post<DailyCheckinClaimResult>('/user/checkin')
+  return data
+}
+
+export async function getBalanceWebhookConfig(): Promise<UserBalanceWebhookConfig> {
+  const { data } = await apiClient.get<UserBalanceWebhookConfig>('/user/balance-webhook')
+  return data
+}
+
+export async function saveBalanceWebhookConfig(
+  payload: UserBalanceWebhookConfig
+): Promise<UserBalanceWebhookConfig> {
+  const { data } = await apiClient.put<UserBalanceWebhookConfig>('/user/balance-webhook', payload)
+  return data
+}
+
+export async function testBalanceWebhook(
+  payload: UserBalanceWebhookConfig
+): Promise<{ sent: boolean }> {
+  const { data } = await apiClient.post<{ sent: boolean }>('/user/balance-webhook/test', payload)
+  return data
+}
+
+export async function adminGetDailyCheckinPolicy(): Promise<DailyCheckinPolicy> {
+  const { data } = await apiClient.get<DailyCheckinPolicy>('/admin/checkin-policy')
+  return data
+}
+
+export async function adminUpdateDailyCheckinPolicy(
+  payload: DailyCheckinPolicy
+): Promise<DailyCheckinPolicy> {
+  const { data } = await apiClient.put<DailyCheckinPolicy>('/admin/checkin-policy', payload)
+  return data
+}
+
 export const userAPI = {
   getProfile,
   updateProfile,
@@ -210,6 +302,13 @@ export const userAPI = {
   getAffiliateDetail,
   transferAffiliateQuota,
   getMyPlatformQuotas,
+  getDailyCheckinStatus,
+  claimDailyCheckin,
+  getBalanceWebhookConfig,
+  saveBalanceWebhookConfig,
+  testBalanceWebhook,
+  adminGetDailyCheckinPolicy,
+  adminUpdateDailyCheckinPolicy,
 }
 
 export default userAPI

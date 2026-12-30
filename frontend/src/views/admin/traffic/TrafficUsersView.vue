@@ -3,6 +3,46 @@
     <div class="space-y-5">
       <TrafficFilterBar />
 
+      <!-- Admin Daily Check-In Blind-Box Policy Bar -->
+      <div class="card p-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-xs font-semibold text-gray-900 dark:text-white">
+            {{ t('engagement.checkin.adminTitle') }}
+          </div>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300">
+            <input v-model="checkinPolicy.enabled" type="checkbox" class="rounded border-gray-300 text-primary-600" />
+            <span>{{ t('engagement.checkin.adminEnabled') }}</span>
+          </label>
+          <div class="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
+            <span>{{ t('engagement.checkin.adminMinReward') }}</span>
+            <input v-model.number="checkinPolicy.min_reward" type="number" min="0.01" step="0.01" class="input h-8 w-20 font-mono text-xs" />
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
+            <span>{{ t('engagement.checkin.adminMaxReward') }}</span>
+            <input v-model.number="checkinPolicy.max_reward" type="number" min="0.01" step="0.01" class="input h-8 w-20 font-mono text-xs" />
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
+            <span>{{ t('engagement.checkin.adminStreak7Bonus') }}</span>
+            <input v-model.number="checkinPolicy.streak7_bonus" type="number" min="0" step="0.05" class="input h-8 w-20 font-mono text-xs" />
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="savingCheckinPolicy"
+            @click="saveCheckinPolicy"
+          >
+            {{ savingCheckinPolicy ? t('common.saving') : t('engagement.checkin.adminSave') }}
+          </button>
+          <span
+            v-if="checkinPolicyMsg"
+            class="text-xs font-medium"
+            :class="checkinPolicyMsg.type === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'"
+          >
+            {{ checkinPolicyMsg.text }}
+          </span>
+        </div>
+      </div>
+
       <!-- User KPI Strip -->
       <div v-if="overview" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div class="card p-4">
@@ -241,12 +281,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import TrafficFilterBar from '@/components/admin/traffic/TrafficFilterBar.vue'
 import TrafficEntityDrawer from '@/components/admin/traffic/TrafficEntityDrawer.vue'
+import {
+  adminGetDailyCheckinPolicy,
+  adminUpdateDailyCheckinPolicy,
+  type DailyCheckinPolicy,
+} from '@/api/user'
 import { useTrafficOverview } from '@/composables/useTrafficOverview'
 import type { BalanceAlertLevel, StabilityStatus } from '@/types/traffic'
 
@@ -259,6 +304,44 @@ const onlyLowBalanceUsers = ref(false)
 const onlyDriftingUsers = ref(false)
 const drawerAccountId = ref<number | null>(null)
 const drawerUserId = ref<number | null>(null)
+
+const checkinPolicy = reactive<DailyCheckinPolicy>({
+  enabled: true,
+  min_reward: 0.05,
+  max_reward: 0.2,
+  streak7_bonus: 0.5,
+})
+const savingCheckinPolicy = ref(false)
+const checkinPolicyMsg = ref<{ type: 'ok' | 'err'; text: string } | null>(null)
+
+async function loadCheckinPolicy() {
+  try {
+    const p = await adminGetDailyCheckinPolicy()
+    checkinPolicy.enabled = p.enabled
+    checkinPolicy.min_reward = p.min_reward
+    checkinPolicy.max_reward = p.max_reward
+    checkinPolicy.streak7_bonus = p.streak7_bonus
+  } catch {
+    // Keep defaults
+  }
+}
+
+async function saveCheckinPolicy() {
+  savingCheckinPolicy.value = true
+  checkinPolicyMsg.value = null
+  try {
+    const saved = await adminUpdateDailyCheckinPolicy({ ...checkinPolicy })
+    checkinPolicy.enabled = saved.enabled
+    checkinPolicy.min_reward = saved.min_reward
+    checkinPolicy.max_reward = saved.max_reward
+    checkinPolicy.streak7_bonus = saved.streak7_bonus
+    checkinPolicyMsg.value = { type: 'ok', text: t('engagement.checkin.adminSaved') }
+  } catch {
+    checkinPolicyMsg.value = { type: 'err', text: t('engagement.checkin.adminSaveFailed') }
+  } finally {
+    savingCheckinPolicy.value = false
+  }
+}
 
 const drawerAccount = computed(() =>
   drawerAccountId.value ? accounts.value.find((a) => a.id === drawerAccountId.value) || null : null,
@@ -347,5 +430,6 @@ function jumpToUsageLogs(query: { user_id?: number; account_id?: number }) {
 
 onMounted(() => {
   ensureLoaded()
+  void loadCheckinPolicy()
 })
 </script>

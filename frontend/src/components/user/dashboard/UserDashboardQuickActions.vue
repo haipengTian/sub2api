@@ -49,6 +49,21 @@
         />
       </button>
 
+      <button @click="showRecapModal = true" class="group flex w-full items-center gap-4 rounded-xl bg-gradient-to-r from-indigo-50 to-violet-50 p-4 text-left transition-all duration-200 hover:from-indigo-100 hover:to-violet-100 dark:from-indigo-950/40 dark:to-violet-950/40 dark:hover:from-indigo-950/60 dark:hover:to-violet-950/60">
+        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100 transition-transform group-hover:scale-105 dark:bg-indigo-900/40">
+          <Icon name="sparkles" size="lg" class="text-indigo-600 dark:text-indigo-400" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-gray-900 dark:text-white">{{ t('engagement.recap.entryTitle') }}</p>
+          <p class="text-xs text-gray-500 dark:text-dark-400">{{ t('engagement.recap.entryDesc') }}</p>
+        </div>
+        <Icon
+          name="chevronRight"
+          size="md"
+          class="text-gray-400 transition-colors group-hover:text-indigo-500 dark:text-dark-500"
+        />
+      </button>
+
       <button @click="router.push('/redeem')" class="group flex w-full items-center gap-4 rounded-xl bg-gray-50 p-4 text-left transition-all duration-200 hover:bg-gray-100 dark:bg-dark-800/50 dark:hover:bg-dark-800">
         <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-amber-100 transition-transform group-hover:scale-105 dark:bg-amber-900/30">
           <Icon name="gift" size="lg" class="text-amber-600 dark:text-amber-400" />
@@ -64,18 +79,21 @@
         />
       </button>
     </div>
+    <UsageRecapModal :show="showRecapModal" @close="showRecapModal = false" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
+import UsageRecapModal from '@/components/user/dashboard/UsageRecapModal.vue'
 import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
 const router = useRouter()
 const { t } = useI18n()
 const { canUseBatchImage, refreshBatchImageAccess } = useBatchImageAccess()
+const showRecapModal = ref(false)
 
 onMounted(() => {
   void refreshBatchImageAccess()

@@ -39,6 +39,10 @@ func RegisterAdminRoutes(
 		// 仪表盘
 		registerDashboardRoutes(admin, h)
 
+		// 每日签到盲盒策略（管理员）
+		admin.GET("/checkin-policy", h.User.AdminGetDailyCheckinPolicy)
+		admin.PUT("/checkin-policy", h.User.AdminUpdateDailyCheckinPolicy)
+
 		// 用户管理
 		registerUserManagementRoutes(admin, h)
 

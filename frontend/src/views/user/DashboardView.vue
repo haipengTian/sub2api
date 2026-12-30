@@ -6,6 +6,7 @@
       <div v-else-if="loading && (!isEnhanced || !stats)" class="flex items-center justify-center py-12"><LoadingSpinner /></div>
       <template v-else-if="stats">
         <DashboardWelcome v-if="isEnhanced" :name="user?.username || ''" :balance="user?.balance || 0" :requests="stats.today_requests" :cost="stats.today_actual_cost" :is-simple="authStore.isSimpleMode" />
+        <UserDailyCheckinCard @claimed="loadStats" />
         <div class="dashboard-stats space-y-6"><UserDashboardStats :stats="stats" :balance="user?.balance || 0" :is-simple="authStore.isSimpleMode" :platform-quotas="platformQuotas" :hide-balance="isEnhanced" /></div>
         <UserDashboardCharts class="dashboard-charts" v-model:startDate="startDate" v-model:endDate="endDate" v-model:granularity="granularity" :loading="loadingCharts" :refreshing="loading || loadingUsage || loadingQuotas" :resolved="chartsResolved" :trend="trendData" :models="modelStats" @dateRangeChange="loadCharts" @granularityChange="loadCharts" @refresh="refreshAll" />
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -22,6 +23,7 @@ import { ref, computed, onMounted } from 'vue'; import { useAuthStore } from '@/
 import AppLayout from '@/components/layout/AppLayout.vue'; import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UserDashboardStats from '@/components/user/dashboard/UserDashboardStats.vue'; import UserDashboardCharts from '@/components/user/dashboard/UserDashboardCharts.vue'
 import UserDashboardRecentUsage from '@/components/user/dashboard/UserDashboardRecentUsage.vue'; import UserDashboardQuickActions from '@/components/user/dashboard/UserDashboardQuickActions.vue'
+import UserDailyCheckinCard from '@/components/user/dashboard/UserDailyCheckinCard.vue'
 import type { UsageLog, TrendDataPoint, ModelStat, PlatformQuotaItem } from '@/types'
 import { getMyPlatformQuotas } from '@/api/user'
 import { formatDateLocalInput } from '@/utils/format'

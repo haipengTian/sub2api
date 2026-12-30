@@ -197,3 +197,39 @@ func TestEasyPayQueryOrderStatusMapping(t *testing.T) {
 		})
 	}
 }
+
+func TestEasyPayQueryOrderDuplicateParamFallback(t *testing.T) {
+	t.Parallel()
+
+	const orderID = "sub2_20261230sWyoMXmD"
+	var calls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodPost {
+			// Simulate PerPay rejecting duplicate params across URL query and POST form body.
+			_, _ = w.Write([]byte(`{"code":-1,"msg":"参数名不能重复。"}`))
+			return
+		}
+		if r.Method != http.MethodGet {
+			t.Errorf("retry method = %q, want GET", r.Method)
+		}
+		if r.URL.Query().Get("out_trade_no") != orderID {
+			t.Errorf("out_trade_no = %q, want %q", r.URL.Query().Get("out_trade_no"), orderID)
+		}
+		_, _ = w.Write([]byte(`{"code":1,"status":1,"money":"1.00","trade_no":"8","out_trade_no":"sub2_20261230sWyoMXmD"}`))
+	}))
+	defer server.Close()
+
+	provider := newTestEasyPay(t, server.URL)
+	resp, err := provider.QueryOrder(context.Background(), orderID)
+	if err != nil {
+		t.Fatalf("QueryOrder failed on duplicate-param fallback: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("expected 2 requests (POST then GET fallback), got %d", calls)
+	}
+	if resp.Status != payment.ProviderStatusPaid || resp.TradeNo != "8" || resp.Amount != 1.0 {
+		t.Fatalf("unexpected query response: %+v", resp)
+	}
+}

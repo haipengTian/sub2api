@@ -82,6 +82,9 @@ func (s *BalanceNotifyService) CheckBalanceAfterDeduction(ctx context.Context, u
 // a later deduction that crosses the threshold again alerts even on the same
 // UTC day, while a replay of the same deduction stays deduplicated.
 func (s *BalanceNotifyService) CheckBalanceAfterDeductionWithKey(ctx context.Context, user *User, oldBalance, cost float64, deductionKey string) {
+	if user != nil && cost > 0 {
+		s.dispatchBalanceLowWebhookAsync(ctx, user, oldBalance, oldBalance-cost)
+	}
 	if !s.canNotifyBalance(user) {
 		return
 	}

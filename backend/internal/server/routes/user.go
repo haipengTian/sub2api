@@ -47,6 +47,13 @@ func RegisterUserRoutes(
 			user.GET("/api-keys/:id/usage/daily", panelRateLimiter.Heavy(), h.Usage.GetMyAPIKeyDailyUsage)
 			user.GET("/platform-quotas", h.User.GetMyPlatformQuotas)
 
+			// 每日签到与自助 Webhook 余额预警
+			user.GET("/checkin", h.User.GetDailyCheckinStatus)
+			user.POST("/checkin", h.User.ClaimDailyCheckin)
+			user.GET("/balance-webhook", h.User.GetBalanceWebhookConfig)
+			user.PUT("/balance-webhook", h.User.SaveBalanceWebhookConfig)
+			user.POST("/balance-webhook/test", h.User.TestBalanceWebhook)
+
 			// 通知邮箱管理
 			notifyEmail := user.Group("/notify-email")
 			{

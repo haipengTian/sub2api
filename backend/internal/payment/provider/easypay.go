@@ -340,12 +340,13 @@ func (e *EasyPay) queryOrder(ctx context.Context, outTradeNo string) (*easyPayQu
 	}
 	// 彩虹易支付 and ZPay read act=order parameters from $_GET only (a
 	// body-only request is answered with "No Act!"), while other forks read
-	// the form body; send them in both places.
+	// the form body; send them in both places first.
 	query := url.Values{}
 	for k, v := range params {
 		query.Set(k, v)
 	}
-	body, err := e.post(ctx, e.apiBase()+"/api.php?"+query.Encode(), params)
+	queryURL := e.apiBase() + "/api.php?" + query.Encode()
+	body, err := e.post(ctx, queryURL, params)
 	if err != nil {
 		// The request URL carries the merchant key; never let it reach logs
 		// or audit records through *url.Error.
@@ -355,6 +356,39 @@ func (e *EasyPay) queryOrder(ctx context.Context, outTradeNo string) (*easyPayQu
 		}
 		return nil, fmt.Errorf("easypay query: %w", err)
 	}
+	res, err := parseEasyPayQueryResponse(body, outTradeNo)
+	if err != nil && isEasyPayDuplicateParamError(err) {
+		// Strict EasyPay-compatible gateways (e.g. PerPay) reject requests that
+		// send the same parameter name in both URL query and POST form body.
+		// Retry with a clean query-only GET (and body-only POST if 405).
+		retryBody, status, retryErr := e.getRaw(ctx, queryURL)
+		if retryErr == nil && status == http.StatusMethodNotAllowed {
+			retryBody, _, retryErr = e.postRaw(ctx, e.apiBase()+"/api.php", params)
+		}
+		if retryErr != nil {
+			var urlErr *url.Error
+			if errors.As(retryErr, &urlErr) {
+				retryErr = urlErr.Err
+			}
+			return nil, fmt.Errorf("easypay query: %w", retryErr)
+		}
+		return parseEasyPayQueryResponse(retryBody, outTradeNo)
+	}
+	return res, err
+}
+
+func isEasyPayDuplicateParamError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	lower := strings.ToLower(msg)
+	return strings.Contains(msg, "参数名不能重复") ||
+		strings.Contains(msg, "参数重复") ||
+		strings.Contains(lower, "duplicate param")
+}
+
+func parseEasyPayQueryResponse(body []byte, outTradeNo string) (*easyPayQueryResult, error) {
 	// Scalars are decoded leniently: PHP deployments commonly serialize
 	// integer columns as strings ("status":"1").
 	type easyPayQueryData struct {
@@ -660,6 +694,27 @@ func (e *EasyPay) resolveCID(paymentType string) string {
 func (e *EasyPay) post(ctx context.Context, endpoint string, params map[string]string) ([]byte, error) {
 	body, _, err := e.postRaw(ctx, endpoint, params)
 	return body, err
+}
+
+func (e *EasyPay) getRaw(ctx context.Context, endpoint string) ([]byte, int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, 0, err
+	}
+	client := e.httpClient
+	if client == nil {
+		client = &http.Client{Timeout: easypayHTTPTimeout}
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxEasypayResponseSize))
+	if err != nil {
+		return nil, resp.StatusCode, err
+	}
+	return body, resp.StatusCode, nil
 }
 
 func (e *EasyPay) postRaw(ctx context.Context, endpoint string, params map[string]string) ([]byte, int, error) {
