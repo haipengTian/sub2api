@@ -1,0 +1,20 @@
+{
+  "upstream_tag": "v0.2.34",
+  "upstream_sha": "73c6954c498473e98a166d2143d5653dae8458d3",
+  "base_sha": "2a19130c34609d84f112ebd54703482ff728375f",
+  "branch": "codex/sync-v0.2.34-custom.1-52919264473-1",
+  "tag": "v0.2.34-custom.1",
+  "status": "conflict",
+  "conflicts": [
+    "backend/internal/handler/openai_gateway_handler.go",
+    "backend/internal/server/routes/common.go",
+    "backend/internal/service/account_test_service_openai_image_test.go",
+    "backend/internal/service/balance_notify_service.go",
+    "backend/internal/service/model_protocol_catalog_test.go",
+    "backend/internal/service/openai_gateway_request_body.go",
+    "backend/internal/service/ratelimit_service_ollama_429_test.go",
+    "backend/internal/service/update_service.go",
+    "frontend/src/components/admin/account/__tests__/AccountTestModal.spec.ts",
+    "frontend/src/components/layout/AppSidebar.vue"
+  ]
+}
